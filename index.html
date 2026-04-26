@@ -86,8 +86,41 @@
     .ei:hover{background:#222;border-radius:8px}
     .ex-img{width:44px;height:44px;border-radius:8px;background:#0d0d0d;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;border:1px solid #2a2a2a}
     .ex-img svg{width:36px;height:36px}
+    .ex-photo{position:relative;border-radius:8px;overflow:hidden;flex-shrink:0;background:#0d0d0d;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center}
+    .ex-photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .ex-photo.big{width:100%;height:200px;margin-bottom:6px}
+    .ex-photo .ex-img-svg{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    .ex-photo .ex-img-svg svg{width:60%;height:60%}
+    .ex-photo .play-ovl{position:absolute;bottom:6px;right:6px;background:#000a;color:#ff6b00;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;border:1px solid #ff6b00}
+    .ex-photo .play-ovl.big{width:54px;height:54px;font-size:22px;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);background:#000c}
+    .ex-photo.no-img{background:linear-gradient(135deg,#1a1a1a,#0d0d0d)}
+    .exr-thumb{width:80px;height:60px;border-radius:6px;background:#0d0d0d;border:1px solid #2a2a2a;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .exr-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .exr-thumb .ex-img-svg{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+    .exr-thumb .ex-img-svg svg{width:60%;height:60%}
     .feeling-btn{cursor:pointer;opacity:.4;transition:opacity .2s}
     .feeling-btn.active{opacity:1}
+    .exr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #222}
+    .exr:last-child{border:none}
+    .exr-info{flex:1;min-width:0}
+    .exr-info strong{font-size:14px;display:block;margin-bottom:2px}
+    .exr-meta{font-size:12px;color:#888}
+    .exr-meta .w{color:#4CAF50;font-weight:600}
+    .tut-btn{width:36px;height:36px;border-radius:50%;background:#ff6b0022;border:1px solid #ff6b00;color:#ff6b00;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;flex-shrink:0;text-decoration:none;transition:all .15s}
+    .tut-btn:hover{background:#ff6b00;color:#fff}
+    .set-row{display:grid;grid-template-columns:60px 60px 1fr 60px;gap:8px;align-items:center;padding:8px 10px;background:#0d0d0d;border-radius:6px;margin-bottom:6px;font-size:13px}
+    .set-row .set-num{color:#888;font-weight:600}
+    .set-row .set-pct{color:#ff6b00;font-weight:700}
+    .set-row .set-w{color:#4CAF50;font-weight:700;text-align:right;font-size:15px}
+    .set-row .set-reps{color:#ccc;text-align:right}
+    .tip{background:#ff6b0011;border-left:3px solid #ff6b00;padding:10px 12px;border-radius:6px;font-size:13px;color:#ddd;margin:10px 0}
+    .goal{background:#4CAF5011;border-left:3px solid #4CAF50;padding:10px 12px;border-radius:6px;font-size:13px;color:#ddd;margin-top:12px}
+    .nut-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #222;font-size:14px}
+    .nut-row:last-of-type{border:none}
+    .nut-lbl{color:#ff6b00;font-weight:700;flex-shrink:0;width:80px}
+    .nut-val{color:#ddd;text-align:right}
+    .meal-box{margin-top:12px;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:8px;padding:12px;font-size:14px;line-height:1.6;color:#ddd}
+    .focus-card{background:linear-gradient(135deg,#ff6b0022,#ff950011);border-color:#ff6b00}
     @media print{
       body{background:#fff!important;color:#000!important}
       header,nav,.btn,#log-form,#toast,#profile-screen{display:none!important}
@@ -194,17 +227,60 @@
 
   <div id="wod" class="page">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <h2 style="margin:0">Mittwoch WOD</h2><span class="badge bb">55 Min</span>
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:8px">
+        <div><h2 style="margin:0" id="wod-title">Mittwoch WOD</h2><div style="font-size:12px;color:#888;margin-top:3px">Standard WOD · Kraft + Ausdauer + Fettverlust</div></div>
+        <span class="badge bb">~45 Min</span>
       </div>
-      <div style="font-size:12px;color:#888;margin-bottom:16px">Standard WOD · Strength + Metcon</div>
-      <div class="wod-block"><div class="lbl">🔥 Warm-Up · 10 Min</div><div class="cnt">3 Runden: 10× Hip Circle · 10× Air Squat · 10× Arm Circle · 400m Lauf</div></div>
-      <div class="wod-block"><div class="lbl">🏋️ Strength · 15 Min</div><div class="cnt">Back Squat 5×3<br><span class="w" id="wod-squat">– kg</span> · Pause: 3 Min</div></div>
-      <div class="wod-block"><div class="lbl">⚡ Main WOD · 20 Min AMRAP</div><div class="cnt">15× KB Swing <span class="w" id="wod-kb">– kg</span> · 12× Box Jump 60cm<br>9× Pull-Up · 6× Hang Power Clean <span class="w" id="wod-clean">– kg</span></div></div>
-      <div class="wod-block"><div class="lbl">🧘 Cooldown · 8 Min</div><div class="cnt">Pigeon Pose 2×90s · Hamstring Stretch · Thorax-Rotation</div></div>
-      <button class="btn" onclick="logTraining()">✅ Training abschliessen</button>
-      <button class="btn btns" style="margin-top:8px" onclick="exportPdf()">📄 Als PDF exportieren</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+        <span class="badge bo">💪 Kraft</span><span class="badge bo">🔥 Ausdauer</span><span class="badge bo">⚖️ Fettverlust</span>
+      </div>
     </div>
+
+    <div class="card">
+      <h2>🟢 Warm-Up · 10–12 Min</h2>
+      <div id="warmup-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>🏋️ Strength · 15 Min</h2>
+      <div style="font-size:14px;color:#ddd;margin-bottom:10px"><strong style="color:#ff6b00">Deadlift 5×5 (progressiv)</strong></div>
+      <div id="strength-sets"></div>
+      <div class="tip">💡 Rücken neutral, Stange am Körper, Spannung halten</div>
+      <a href="https://www.youtube.com/results?search_query=deadlift%20technique%20crossfit" target="_blank" rel="noopener" class="btn btns" style="text-decoration:none;text-align:center;display:block">▶ Deadlift Tutorial ansehen</a>
+    </div>
+
+    <div class="card">
+      <h2>🔥 Main WOD · AMRAP 20 Min</h2>
+      <div id="main-list"></div>
+      <div class="goal">🎯 Ziel: 6–8 Runden · Strategie: früh splitten (z.B. 10+5 / 6+6)</div>
+    </div>
+
+    <div class="card">
+      <h2>💀 Finisher · 6–8 Min</h2>
+      <div id="finisher-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧘 Cooldown · 8–10 Min</h2>
+      <div id="cooldown-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>🍽️ Ernährung – Abend vorher</h2>
+      <div style="font-size:12px;color:#888;margin-bottom:10px">Ziel: Energie + Erholung</div>
+      <div class="nut-row"><span class="nut-lbl">Protein</span><span class="nut-val">Lachs · Huhn · Eier</span></div>
+      <div class="nut-row"><span class="nut-lbl">Carbs</span><span class="nut-val">Reis · Kartoffeln · Quinoa</span></div>
+      <div class="nut-row"><span class="nut-lbl">Fette</span><span class="nut-val">Olivenöl · Avocado</span></div>
+      <div class="meal-box"><strong style="color:#ff6b00">Beispiel:</strong><br>Lachs + Reis + Gemüse + Olivenöl<br><span style="color:#888;font-size:12px">+ viel Wasser · optional Elektrolyte</span></div>
+    </div>
+
+    <div class="card focus-card">
+      <h2>⚡ Fokus</h2>
+      <div style="font-size:15px;line-height:1.6;color:#fff">Konstant arbeiten, keine langen Pausen, letzte Minuten Tempo erhöhen. 🔥</div>
+    </div>
+
+    <button class="btn" onclick="logTraining()">✅ Training abschliessen</button>
+    <button class="btn btns" style="margin-top:8px" onclick="exportPdf()">📄 Als PDF exportieren</button>
     <div class="card" id="log-form" style="display:none">
       <h2>Training loggen</h2>
       <div style="margin-bottom:12px">
@@ -425,9 +501,7 @@ async function loadWeights(){
   document.getElementById('w-deadlift').value=map.deadlift||100;
   document.getElementById('w-clean').value=map.clean||50;
   document.getElementById('w-kb').value=map.kb||20;
-  document.getElementById('wod-squat').textContent=(map.squat||80)+' kg';
-  document.getElementById('wod-kb').textContent=(map.kb||20)+' kg';
-  document.getElementById('wod-clean').textContent=(map.clean||50)+' kg';
+  renderWodBlocks();
 }
 
 async function saveWeights(){
@@ -438,9 +512,7 @@ async function saveWeights(){
     {profile_id:currentUser.id,exercise:'kb',weight:parseFloat(document.getElementById('w-kb').value)}
   ];
   await sb('POST','wod_weights?on_conflict=profile_id,exercise',entries.map(e=>({...e,updated_at:new Date().toISOString()})));
-  document.getElementById('wod-squat').textContent=document.getElementById('w-squat').value+' kg';
-  document.getElementById('wod-kb').textContent=document.getElementById('w-kb').value+' kg';
-  document.getElementById('wod-clean').textContent=document.getElementById('w-clean').value+' kg';
+  renderWodBlocks();
   toast('✅ Gewichte gespeichert');
 }
 
@@ -506,6 +578,50 @@ async function submitLog(){
   document.getElementById('log-form').style.display='none';
   await loadHistory();
   toast('✅ Training gespeichert!');
+}
+
+// ─── YOUTUBE TUTORIALS (echte Videos) ───
+// IDs aus bekannten CrossFit/Fitness-Tutorials. Bei Fehler wird SVG-Fallback gezeigt.
+const YT = {
+  back_squat: 'ultWZbUMPL8',
+  front_squat: 'tlfahNdNPPI',
+  deadlift: 'op9kVnSso6Q',
+  power_clean: 'KwYJTpQ_x5A',
+  push_press: 'iaBVSJm78ko',
+  strict_press: '5yWaNOvgFCM',
+  pullup: 'eGo4IYlbE5g',
+  pushup: 'IODxDxX7oi4',
+  t2b: '6gvm6BzGZjs',
+  kb_swing: 'YSxHifyI6s8',
+  box_jump: '52r_Ul5k03g',
+  burpee: 'auBLPXO8Fww',
+  wall_ball: 'QG3TAwfo9iQ',
+  double_under: 'kzkn7OFp1Ag',
+  row: '4zWu1yuJ0_g',
+  run: 'wCVSv7UxB2E',
+  air_squat: 'aclHkVaku9U',
+  worlds_greatest: '2L2lnxIcNmo',
+  band_pullaparts: 'JObYtU7Y7ag',
+  bike: '2Z2mWg3X9m0',
+  hamstring_stretch: 'lF5K_RCs1XU',
+  childs_pose: 'kH7ymPhE5x0',
+  thoracic_rot: 'gd4ZRDfMtQk',
+  pigeon_pose: 'jX0w4UZk_zE',
+  hang_clean: '_LjKx1gCZ-E',
+};
+
+function ytImg(id, size='mqdefault'){ return `https://i.ytimg.com/vi/${id}/${size}.jpg`; }
+function ytLink(id){ return `https://www.youtube.com/watch?v=${id}`; }
+function ytSearch(q){ return `https://www.youtube.com/results?search_query=${encodeURIComponent(q+' technique tutorial')}`; }
+
+// Image-Element mit YouTube-Thumbnail und SVG-Fallback bei Fehler
+function imgFor(exId, svg, size='mqdefault'){
+  const yid = YT[exId];
+  if (yid) {
+    const fallback = svg.replace(/`/g,'').replace(/\$\{[^}]+\}/g,'');
+    return `<img src="${ytImg(yid,size)}" loading="lazy" onerror="this.outerHTML=this.dataset.fb" data-fb='${fallback.replace(/'/g,"&apos;")}' alt="">`;
+  }
+  return svg;
 }
 
 // ─── EXERCISE DB + SVG VISUALS ───
@@ -598,15 +714,23 @@ function resetSettings(){
 }
 
 // ─── ÜBUNGEN ───
+function exImage(e, size=120){
+  const yid = YT[e.id];
+  if (yid) {
+    return `<div class="ex-photo" style="width:${size}px;height:${Math.round(size*0.75)}px"><img src="${ytImg(yid,'mqdefault')}" loading="lazy" alt="${e.name}" onerror="this.parentElement.innerHTML='<div class=ex-img-svg>${e.svg.replace(/'/g,"&apos;")}</div>'"><div class="play-ovl">▶</div></div>`;
+  }
+  return `<div class="ex-photo no-img" style="width:${size}px;height:${Math.round(size*0.75)}px"><div class="ex-img-svg">${e.svg}</div></div>`;
+}
+
 function renderExList(){
   const list = currentExFilter==='all' ? EX_DB : EX_DB.filter(e=>e.cat===currentExFilter);
   const stars = n => '★'.repeat(n)+'☆'.repeat(5-n);
   document.getElementById('ex-list').innerHTML = list.map(e=>`
     <div class="ei" onclick="showExDetail('${e.id}')">
-      <div class="ex-img">${e.svg}</div>
-      <div style="flex:1">
+      ${exImage(e, 80)}
+      <div style="flex:1;min-width:0">
         <strong>${e.name}</strong>
-        <div style="font-size:12px;color:#888">${e.cat[0].toUpperCase()+e.cat.slice(1)} · ${e.pattern} · <span style="color:#ff6b00">${stars(e.diff)}</span> · ${e.eq}</div>
+        <div style="font-size:12px;color:#888;margin-top:2px">${e.cat[0].toUpperCase()+e.cat.slice(1)} · ${e.pattern} · <span style="color:#ff6b00">${stars(e.diff)}</span> · ${e.eq}</div>
       </div>
       <span style="color:#555;font-size:18px">›</span>
     </div>
@@ -620,18 +744,106 @@ function filterEx(cat){
 function showExDetail(id){
   const e = EX_DB.find(x=>x.id===id); if(!e) return;
   const stars = '★'.repeat(e.diff)+'☆'.repeat(5-e.diff);
+  const yid = YT[e.id];
+  const bigImg = yid
+    ? `<div class="ex-photo big"><img src="${ytImg(yid,'hqdefault')}" alt="${e.name}" onerror="this.parentElement.innerHTML='<div class=ex-img-svg>${e.svg.replace(/'/g,"&apos;")}</div>'"><div class="play-ovl big">▶</div></div>`
+    : `<div class="ex-photo big no-img"><div class="ex-img-svg">${e.svg}</div></div>`;
+  const tutBtn = yid
+    ? `<a href="${ytLink(yid)}" target="_blank" rel="noopener" class="btn" style="text-decoration:none;text-align:center;display:block;margin-top:14px">▶ Video-Tutorial ansehen</a>`
+    : `<a href="${ytSearch(e.name)}" target="_blank" rel="noopener" class="btn" style="text-decoration:none;text-align:center;display:block;margin-top:14px">▶ Tutorial suchen</a>`;
   document.getElementById('ex-modal-content').innerHTML = `
-    <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
-      <div class="ex-img" style="width:64px;height:64px">${e.svg.replace('width="36"','width="50"').replace('height="36"','height="50"')}</div>
-      <div><h3 style="color:#ff6b00;margin:0;font-size:20px">${e.name}</h3><div style="font-size:12px;color:#888;margin-top:3px">${e.pattern} · ${e.eq}</div></div>
-    </div>
+    ${bigImg}
+    <h3 style="color:#ff6b00;margin:14px 0 4px;font-size:22px">${e.name}</h3>
+    <div style="font-size:12px;color:#888;margin-bottom:10px">${e.pattern} · ${e.eq}</div>
     <div style="margin-bottom:12px"><span class="badge bo">${e.cat}</span><span class="badge bb" style="margin-left:6px">${stars}</span></div>
     <div style="font-size:14px;line-height:1.6;color:#ddd;margin-bottom:14px"><strong style="color:#ff6b00">Technik:</strong><br>${e.desc}</div>
     <div style="font-size:14px;line-height:1.6;color:#ddd"><strong style="color:#ff6b00">Skalierung:</strong><br>${e.scale}</div>
+    ${tutBtn}
   `;
   document.getElementById('ex-modal-bg').classList.add('show');
 }
 function closeExModal(){ document.getElementById('ex-modal-bg').classList.remove('show'); }
+
+// ─── WOD-BLOCK RENDERING (mit Bildern + Tutorial-Buttons) ───
+function exRow(item){
+  const e = EX_DB.find(x=>x.id===item.id) || {svg:'', name:item.name, id:item.id};
+  const yid = YT[item.id] || YT[e.id];
+  const thumb = yid
+    ? `<img src="${ytImg(yid,'default')}" class="exr-thumb" alt="${item.name}" onerror="this.outerHTML='<div class=exr-thumb><div class=ex-img-svg>${(e.svg||'').replace(/'/g,'&apos;')}</div></div>'">`
+    : `<div class="exr-thumb"><div class="ex-img-svg">${e.svg||''}</div></div>`;
+  const tutHref = yid ? ytLink(yid) : ytSearch(item.name);
+  return `
+    <div class="exr">
+      ${thumb}
+      <div class="exr-info">
+        <strong>${item.name}</strong>
+        <div class="exr-meta">${item.meta || ''}</div>
+      </div>
+      <a href="${tutHref}" target="_blank" rel="noopener" class="tut-btn" title="Tutorial ansehen">▶</a>
+    </div>`;
+}
+
+const WOD_DATA = {
+  warmup: [
+    { id:'row',              name:'Rudern locker',        meta:'4 Min · Zone 1' },
+    { id:'worlds_greatest',  name:"World's Greatest Stretch", meta:'8 / Seite' },
+    { id:'band_pullaparts',  name:'Band Pull-Aparts',     meta:'20 Reps' },
+    { id:'air_squat',        name:'Air Squats',           meta:'15 Reps' },
+  ],
+  main: [
+    { id:'kb_swing',  name:'Kettlebell Swings', metaFn: w => `15 Reps · <span class="w">${w.kb||20}/16 kg</span>` },
+    { id:'wall_ball', name:'Wall Balls',        meta:'20 Reps · 9/6 kg' },
+    { id:'pullup',    name:'Pull-Ups',          meta:'12 Reps' },
+    { id:'row',       name:'Rudern',            meta:'15 Cal' },
+  ],
+  finisher: [
+    { id:'bike', name:'Assault Bike Intervalle', meta:'8 Min · 20s ALL OUT / 40s locker' },
+  ],
+  cooldown: [
+    { id:'hamstring_stretch', name:'Hamstring Stretch', meta:'60s / Seite' },
+    { id:'childs_pose',       name:"Child's Pose",       meta:'90s' },
+    { id:'thoracic_rot',      name:'Thoracic Rotation',  meta:'8 / Seite' },
+  ],
+};
+
+function renderWodBlocks(){
+  const w = {
+    squat:   parseFloat(document.getElementById('w-squat')?.value)||80,
+    deadlift:parseFloat(document.getElementById('w-deadlift')?.value)||100,
+    clean:   parseFloat(document.getElementById('w-clean')?.value)||50,
+    kb:      parseFloat(document.getElementById('w-kb')?.value)||20,
+  };
+  const fill = (arr, key) => {
+    const el = document.getElementById(key+'-list'); if (!el) return;
+    el.innerHTML = arr.map(it => exRow({...it, meta: it.metaFn ? it.metaFn(w) : it.meta})).join('');
+  };
+  fill(WOD_DATA.warmup, 'warmup');
+  fill(WOD_DATA.main, 'main');
+  fill(WOD_DATA.finisher, 'finisher');
+  fill(WOD_DATA.cooldown, 'cooldown');
+  renderStrengthSets();
+}
+
+function renderStrengthSets(){
+  const dl = parseFloat(document.getElementById('w-deadlift')?.value)||100;
+  const sets = [
+    { pct:60,  label:'60%' },
+    { pct:70,  label:'70%' },
+    { pct:75,  label:'75%' },
+    { pct:80,  label:'80%' },
+    { pct:82.5,label:'80–85%' },
+  ];
+  const round = w => Math.round(w/2.5)*2.5;
+  const target = document.getElementById('strength-sets'); if (!target) return;
+  target.innerHTML = sets.map((s,i)=>`
+    <div class="set-row">
+      <span class="set-num">Set ${i+1}</span>
+      <span class="set-pct">${s.label}</span>
+      <span class="set-w">${round(s.pct*dl/100)} kg</span>
+      <span class="set-reps">5 Reps</span>
+    </div>
+  `).join('');
+}
 
 // ─── PDF ───
 function exportPdf(){
@@ -642,6 +854,7 @@ function exportPdf(){
 // ─── INIT ───
 async function init(){
   renderExList();
+  renderWodBlocks();
   await loadProfiles();
   const uid=localStorage.getItem('wod_uid');
   if(uid){
