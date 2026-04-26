@@ -405,6 +405,8 @@ const SB = 'https://nixakeaiibzhesdwtelw.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5peGFrZWFpaWJ6aGVzZHd0ZWx3Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MTE2OTI2NCwiZXhwIjoyMDg2NzQ1MjY0fQ.Rpgzwxi_8uGfzKbL8R0g_yzXZYYWvkzNdG_2XVGi_hI';
 const LEVELS = {beginner:'Beginner',intermediate:'Intermediate',advanced:'Advanced',elite:'Elite'};
 let currentUser = null, selectedAv = '🏋️', selectedFeeling = 'gut';
+let _profiles = [];
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 async function sb(method, path, body){
   const r = await fetch(SB+'/rest/v1/'+path, {
@@ -429,18 +431,27 @@ function logTraining(){ document.getElementById('log-form').style.display='block
 async function loadProfiles(){
   document.getElementById('profile-list').innerHTML='<div class="spinner">Laden...</div>';
   try {
-    const profiles = await sb('GET','wod_profiles?select=id,name,avatar,level&order=created_at.asc');
-    if(!profiles||profiles.length===0){
+    _profiles = await sb('GET','wod_profiles?select=id,name,avatar,level&order=created_at.asc') || [];
+    if(_profiles.length===0){
       document.getElementById('profile-list').innerHTML='<div style="color:#888;font-size:14px;text-align:center">Noch kein Profil. Erstelle dein erstes!</div>';
       return;
     }
-    document.getElementById('profile-list').innerHTML = profiles.map(p=>`
-      <div class="profile-card" onclick="loadUser(${JSON.stringify(p)})">
-        <div class="profile-avatar">${p.avatar}</div>
-        <div class="profile-info"><h3>${p.name}</h3><p>${LEVELS[p.level]||p.level}</p></div>
-        <button class="profile-del" onclick="event.stopPropagation();deleteProfile('${p.id}','${p.name}')">✕</button>
+    document.getElementById('profile-list').innerHTML = _profiles.map(p=>`
+      <div class="profile-card" onclick="loadUserById('${p.id}')">
+        <div class="profile-avatar">${p.avatar||'🏋️'}</div>
+        <div class="profile-info"><h3>${escapeHtml(p.name)}</h3><p>${LEVELS[p.level]||p.level}</p></div>
+        <button class="profile-del" onclick="event.stopPropagation();deleteProfileById('${p.id}')">✕</button>
       </div>`).join('');
-  } catch(e){ document.getElementById('profile-list').innerHTML='<div style="color:#f44">Fehler: '+e.message+'</div>'; }
+  } catch(e){ document.getElementById('profile-list').innerHTML='<div style="color:#f44">Fehler: '+escapeHtml(e.message)+'</div>'; }
+}
+
+function loadUserById(id){
+  const p = _profiles.find(x => x.id === id);
+  if (p) loadUser(p);
+}
+function deleteProfileById(id){
+  const p = _profiles.find(x => x.id === id);
+  if (p) deleteProfile(id, p.name);
 }
 
 async function deleteProfile(id,name){
