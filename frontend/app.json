@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "WOD Trainer",
+    "slug": "wod-trainer",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#0E0E10"
+    },
+    "ios": { "supportsTablet": true },
+    "android": { "adaptiveIcon": { "backgroundColor": "#0E0E10" } },
+    "web": { "bundler": "metro" }
+  }
+}

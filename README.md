@@ -105,16 +105,35 @@ Jede Übung enthält:
 
 ## Roadmap
 
-- [ ] Core WOD-Engine
-- [ ] Übungsdatenbank (Seed)
-- [ ] User Readiness Input
-- [ ] Post-Workout Tracking
-- [ ] Gewichts-Progression
+- [x] Core WOD-Engine (regelbasiert, deterministisch)
+- [x] Übungsdatenbank (Seed mit allen Bewegungsmustern)
+- [x] User Readiness Input (manuell + Wearable)
+- [x] Post-Workout Tracking + Satz-Analyse (Split-Logik)
+- [x] Gewichts-Progression (history-basiert)
+- [x] Periodisierung (4-6 Wochen Phasen)
+- [x] Fatigue-Management (Decay über 14 Tage)
+- [x] Live-Anpassung im Training
+- [x] Whiteboard-Ansicht + Tagesform-Screen
 - [ ] PDF-Generator
 - [ ] Push-Notifications
-- [ ] Apple Health / Garmin Integration
+- [ ] Apple Health / Garmin / Polar Integration (live)
 - [ ] VO₂max Tracking
 - [ ] Coach-Modus
+
+## Quick Start
+
+```bash
+# Engine Tests
+cd engine && node test/smoke.js
+
+# Backend
+cd backend && npm install && npm start
+
+# Frontend (Expo)
+cd frontend && npm install && npm run web
+```
+
+Siehe [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) für die Engine-Entscheidungslogik.
 
 ---
 
