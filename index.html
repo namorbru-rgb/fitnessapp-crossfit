@@ -78,6 +78,26 @@
     .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;z-index:999;opacity:0;transition:opacity .3s}
     .toast.show{opacity:1}
     .spinner{text-align:center;padding:40px;color:#888}
+    .chip{padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;background:#222;color:#888;border:1px solid #444;transition:all .15s;font-family:inherit}
+    .chip:hover{border-color:#ff6b00;color:#ff6b00}
+    .chip.on{background:#ff6b0022;color:#ff6b00;border-color:#ff6b00}
+    .chip.eq.on{background:#4CAF5022;color:#4CAF50;border-color:#4CAF50}
+    .ei{cursor:pointer;transition:background .15s}
+    .ei:hover{background:#222;border-radius:8px}
+    .ex-img{width:44px;height:44px;border-radius:8px;background:#0d0d0d;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;border:1px solid #2a2a2a}
+    .ex-img svg{width:36px;height:36px}
+    .feeling-btn{cursor:pointer;opacity:.4;transition:opacity .2s}
+    .feeling-btn.active{opacity:1}
+    @media print{
+      body{background:#fff!important;color:#000!important}
+      header,nav,.btn,#log-form,#toast,#profile-screen{display:none!important}
+      .card{background:#fff!important;border:1px solid #ccc!important;break-inside:avoid;page-break-inside:avoid}
+      .wod-block{background:#f5f5f5!important;color:#000!important}
+      .wod-block .lbl,.card h2{color:#ff6b00!important}
+      .w{color:#000!important}
+      .page{display:block!important;padding:8px!important;max-width:100%!important}
+      .page:not(#wod){display:none!important}
+    }
   </style>
 </head>
 <body>
@@ -183,7 +203,7 @@
       <div class="wod-block"><div class="lbl">⚡ Main WOD · 20 Min AMRAP</div><div class="cnt">15× KB Swing <span class="w" id="wod-kb">– kg</span> · 12× Box Jump 60cm<br>9× Pull-Up · 6× Hang Power Clean <span class="w" id="wod-clean">– kg</span></div></div>
       <div class="wod-block"><div class="lbl">🧘 Cooldown · 8 Min</div><div class="cnt">Pigeon Pose 2×90s · Hamstring Stretch · Thorax-Rotation</div></div>
       <button class="btn" onclick="logTraining()">✅ Training abschliessen</button>
-      <button class="btn btns" style="margin-top:8px">📄 Als PDF exportieren</button>
+      <button class="btn btns" style="margin-top:8px" onclick="exportPdf()">📄 Als PDF exportieren</button>
     </div>
     <div class="card" id="log-form" style="display:none">
       <h2>Training loggen</h2>
@@ -198,10 +218,10 @@
       <div style="margin-bottom:12px">
         <label style="font-size:12px;color:#888;display:block;margin-bottom:6px">Gefühl</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <span class="badge feeling-btn bo" onclick="selectFeeling('leicht')">😌 Leicht</span>
-          <span class="badge feeling-btn bo" onclick="selectFeeling('gut')">💪 Gut</span>
-          <span class="badge feeling-btn bo" onclick="selectFeeling('streng')">😤 Streng</span>
-          <span class="badge feeling-btn bo" onclick="selectFeeling('sehr streng')">🔥 Sehr streng</span>
+          <span class="badge feeling-btn bo" data-f="leicht" onclick="selectFeeling('leicht')">😌 Leicht</span>
+          <span class="badge feeling-btn bo active" data-f="gut" onclick="selectFeeling('gut')">💪 Gut</span>
+          <span class="badge feeling-btn bo" data-f="streng" onclick="selectFeeling('streng')">😤 Streng</span>
+          <span class="badge feeling-btn bo" data-f="sehr streng" onclick="selectFeeling('sehr streng')">🔥 Sehr streng</span>
         </div>
       </div>
       <input id="log-notes" placeholder="Bemerkungen..." style="width:100%;padding:10px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;font-size:14px">
@@ -234,13 +254,13 @@
   <div id="ex" class="page">
     <div class="card">
       <h2>Übungsdatenbank</h2>
-      <div style="margin-bottom:16px"><span class="badge bo">Alle</span><span class="badge bb">Strength</span><span class="badge bb">Gymnastics</span><span class="badge bb">Conditioning</span></div>
-      <div class="ei"><div class="eic">🏋️</div><div><strong>Back Squat</strong><div style="font-size:12px;color:#888">Strength · Squat · ★★★ · Barbell</div></div></div>
-      <div class="ei"><div class="eic">💀</div><div><strong>Deadlift</strong><div style="font-size:12px;color:#888">Strength · Hinge · ★★★ · Barbell</div></div></div>
-      <div class="ei"><div class="eic">🔄</div><div><strong>Power Clean</strong><div style="font-size:12px;color:#888">Strength · Pull · ★★★★ · Barbell</div></div></div>
-      <div class="ei"><div class="eic">🤸</div><div><strong>Pull-Up</strong><div style="font-size:12px;color:#888">Gymnastics · Pull · ★★ · Bodyweight</div></div></div>
-      <div class="ei"><div class="eic">🫙</div><div><strong>KB Swing</strong><div style="font-size:12px;color:#888">Conditioning · Hinge · ★★ · Kettlebell</div></div></div>
-      <div class="ei"><div class="eic">📦</div><div><strong>Box Jump</strong><div style="font-size:12px;color:#888">Conditioning · Squat · ★★ · Box</div></div></div>
+      <div id="ex-filter" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+        <button class="chip on" data-cat="all" onclick="filterEx('all')">Alle</button>
+        <button class="chip" data-cat="strength" onclick="filterEx('strength')">Strength</button>
+        <button class="chip" data-cat="gymnastics" onclick="filterEx('gymnastics')">Gymnastics</button>
+        <button class="chip" data-cat="conditioning" onclick="filterEx('conditioning')">Conditioning</button>
+      </div>
+      <div id="ex-list"></div>
     </div>
   </div>
 
@@ -252,14 +272,53 @@
       </div>
       <button class="btn btns" onclick="switchUser()" style="margin-top:14px">👥 Profil wechseln</button>
     </div>
+    <div class="card"><h2>Level</h2>
+      <select id="set-level-edit" onchange="changeLevel(this.value)" style="width:100%;padding:12px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;font-size:15px">
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+        <option value="elite">Elite</option>
+      </select>
+    </div>
     <div class="card"><h2>Trainingstage</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <span class="badge bo">Mo</span><span class="badge" style="background:#222;border:1px solid #444">Di</span><span class="badge bo">Mi</span><span class="badge" style="background:#222;border:1px solid #444">Do</span><span class="badge bo">Fr</span><span class="badge" style="background:#222;border:1px solid #444">Sa</span><span class="badge" style="background:#222;border:1px solid #444">So</span>
+      <div style="font-size:12px;color:#888;margin-bottom:10px">Tippe an, um Tage zu aktivieren</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="days-row">
+        <button class="chip" data-day="mon" onclick="toggleDay('mon')">Mo</button>
+        <button class="chip" data-day="tue" onclick="toggleDay('tue')">Di</button>
+        <button class="chip" data-day="wed" onclick="toggleDay('wed')">Mi</button>
+        <button class="chip" data-day="thu" onclick="toggleDay('thu')">Do</button>
+        <button class="chip" data-day="fri" onclick="toggleDay('fri')">Fr</button>
+        <button class="chip" data-day="sat" onclick="toggleDay('sat')">Sa</button>
+        <button class="chip" data-day="sun" onclick="toggleDay('sun')">So</button>
       </div>
     </div>
     <div class="card"><h2>Equipment</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge bg">Barbell</span><span class="badge bg">Kettlebell</span><span class="badge bg">Pull-up Bar</span><span class="badge bg">Box</span><span class="badge" style="background:#222;border:1px solid #444">Rings</span><span class="badge" style="background:#222;border:1px solid #444">Rower</span></div>
+      <div style="font-size:12px;color:#888;margin-bottom:10px">Was steht dir zur Verfügung?</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="eq-row">
+        <button class="chip" data-eq="barbell" onclick="toggleEq('barbell')">Barbell</button>
+        <button class="chip" data-eq="kettlebell" onclick="toggleEq('kettlebell')">Kettlebell</button>
+        <button class="chip" data-eq="pullup_bar" onclick="toggleEq('pullup_bar')">Pull-up Bar</button>
+        <button class="chip" data-eq="box" onclick="toggleEq('box')">Box</button>
+        <button class="chip" data-eq="rings" onclick="toggleEq('rings')">Rings</button>
+        <button class="chip" data-eq="rower" onclick="toggleEq('rower')">Rower</button>
+        <button class="chip" data-eq="bike" onclick="toggleEq('bike')">Bike</button>
+        <button class="chip" data-eq="rope" onclick="toggleEq('rope')">Springseil</button>
+        <button class="chip" data-eq="dumbbells" onclick="toggleEq('dumbbells')">Dumbbells</button>
+      </div>
+      <button class="btn" style="margin-top:14px" onclick="saveSettings()">💾 Einstellungen speichern</button>
     </div>
+    <div class="card">
+      <h2>Daten</h2>
+      <button class="btn btns" onclick="exportData()">⬇ Daten exportieren (JSON)</button>
+      <button class="btn btns" style="margin-top:8px;color:#f44" onclick="resetSettings()">🗑 Einstellungen zurücksetzen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="ex-modal-bg" onclick="if(event.target===this)closeExModal()">
+  <div class="modal" style="max-width:420px">
+    <div id="ex-modal-content"></div>
+    <button class="btn btns" onclick="closeExModal()" style="margin-top:14px">Schliessen</button>
   </div>
 </div>
 
@@ -286,7 +345,7 @@ function setStar(id,n){ document.querySelectorAll('#'+id+' .star').forEach((s,i)
 function getStarVal(id){ return document.querySelectorAll('#'+id+' .star.on').length||3; }
 function adjW(k,d){ const i=document.getElementById('w-'+k); i.value=Math.max(0,(parseFloat(i.value)||0)+d); }
 function selectAv(el,av){ document.querySelectorAll('.av-opt').forEach(e=>e.classList.remove('sel')); el.classList.add('sel'); selectedAv=av; }
-function selectFeeling(f){ selectedFeeling=f; document.querySelectorAll('.feeling-btn').forEach(b=>b.style.opacity=b.textContent.includes(f)?'1':'0.4'); }
+function selectFeeling(f){ selectedFeeling=f; document.querySelectorAll('.feeling-btn').forEach(b=>{ const isMatch = b.dataset.f===f; b.classList.toggle('active',isMatch); }); }
 function showNewProfile(){ document.getElementById('modal-bg').classList.add('show'); setTimeout(()=>document.getElementById('new-name').focus(),100); }
 function hideModal(){ document.getElementById('modal-bg').classList.remove('show'); }
 function logTraining(){ document.getElementById('log-form').style.display='block'; document.getElementById('log-form').scrollIntoView({behavior:'smooth'}); }
@@ -345,6 +404,8 @@ async function loadUser(p){
   const hr=new Date().getHours();
   document.getElementById('greeting').textContent=(hr<12?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend')+' '+p.name+' '+p.avatar;
   document.getElementById('today-date').textContent=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+  loadSettings();
+  renderExList();
   await Promise.all([loadWeights(),loadTodayReadiness(),loadHistory()]);
 }
 
@@ -447,8 +508,140 @@ async function submitLog(){
   toast('✅ Training gespeichert!');
 }
 
+// ─── EXERCISE DB + SVG VISUALS ───
+const SVG_SQUAT=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="10" r="4"/><path d="M32 14v10l-8 8v12M32 24l8 8v12"/><path d="M16 22h32M14 22v-3M50 22v-3"/></svg>`;
+const SVG_HINGE=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="14" r="4"/><path d="M22 18l4 12 6 8M26 30l-2 18M32 38l4 10"/><path d="M14 50h36M14 50v-3M50 50v-3"/></svg>`;
+const SVG_PRESS=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="20" r="4"/><path d="M32 24v14M22 28l10-4 10 4M28 38l-2 12M36 38l2 12"/><path d="M16 8h32M14 8v3M50 8v3"/></svg>`;
+const SVG_PULL=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14h44M12 14v3M52 14v3"/><circle cx="32" cy="28" r="4"/><path d="M28 22l-6-6M36 22l6-6M32 32v14M28 46l-2 8M36 46l2 8"/></svg>`;
+const SVG_GYMN=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="14" r="4"/><path d="M32 18v8M22 22l10 4 10-4M32 26v10l-6 14M32 36l6 14"/></svg>`;
+const SVG_KB=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M26 16h12M24 16v3M40 16v3"/><path d="M22 22q-4 6-4 14 0 12 14 12t14-12q0-8-4-14"/></svg>`;
+const SVG_BOX=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="32" width="36" height="22" rx="2"/><path d="M14 38h36M22 32v22M42 32v22"/><circle cx="56" cy="20" r="3"/><path d="M56 23v6M52 26l4 3 4-3"/></svg>`;
+const SVG_RUN=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="12" r="4"/><path d="M40 16l-4 10 6 6v10M36 26l-10-2M42 32l8 6M32 36l-6 14M42 42l-6 12"/></svg>`;
+const SVG_CORE=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="32" r="4"/><path d="M24 32l16-2M40 30l8-8M40 30l8 8M16 36l-4 10M16 36l-2 14"/></svg>`;
+const SVG_ROW=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="22" r="4"/><path d="M26 24l8 4 12-2M30 30l-2 14M34 28l4 8-4 12"/><path d="M14 50h36"/></svg>`;
+const SVG_BURPEE=`<svg viewBox="0 0 64 64" fill="none" stroke="#ff6b00" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="32" r="4"/><path d="M18 32h12M30 28v8M30 32h8M38 28l8 8M46 28l-4 4 4 4"/><path d="M10 50h44"/></svg>`;
+
+const EX_DB = [
+  {id:'back_squat',name:'Back Squat',cat:'strength',pattern:'Squat',diff:3,eq:'Barbell',svg:SVG_SQUAT,desc:'Stange auf Schultern, Hüfte unter Knie, Brust hoch.',scale:'Goblet Squat oder Air Squat'},
+  {id:'front_squat',name:'Front Squat',cat:'strength',pattern:'Squat',diff:4,eq:'Barbell',svg:SVG_SQUAT,desc:'Stange auf vorderen Schultern, Ellbogen hoch, aufrechter Rumpf.',scale:'Goblet Squat'},
+  {id:'deadlift',name:'Deadlift',cat:'strength',pattern:'Hinge',diff:3,eq:'Barbell',svg:SVG_HINGE,desc:'Hüfte zurück, neutraler Rücken, Stange am Körper.',scale:'KB Deadlift'},
+  {id:'power_clean',name:'Power Clean',cat:'strength',pattern:'Pull',diff:5,eq:'Barbell',svg:SVG_PULL,desc:'Explosiver Hüft-Drive, schnelles Catch in Front-Rack.',scale:'Hang Power Clean, Muscle Clean'},
+  {id:'push_press',name:'Push Press',cat:'strength',pattern:'Push',diff:3,eq:'Barbell',svg:SVG_PRESS,desc:'Leichter Dip, Bein-Drive, Stange über Kopf.',scale:'Strict Press'},
+  {id:'strict_press',name:'Strict Press',cat:'strength',pattern:'Push',diff:3,eq:'Barbell',svg:SVG_PRESS,desc:'Bauch fest, Stange in einer Linie über Kopf.',scale:'DB Press'},
+  {id:'pullup',name:'Pull-Up',cat:'gymnastics',pattern:'Pull',diff:3,eq:'Bodyweight',svg:SVG_GYMN,desc:'Voller Hang, Brust zur Stange, kontrollierter Abstieg.',scale:'Ring Row, Band-Pull-Up'},
+  {id:'pushup',name:'Push-Up',cat:'gymnastics',pattern:'Push',diff:2,eq:'Bodyweight',svg:SVG_GYMN,desc:'Körperspannung, Brust zum Boden, Ellbogen nahe.',scale:'Knie-Push-Up'},
+  {id:'t2b',name:'Toes-to-Bar',cat:'gymnastics',pattern:'Core',diff:4,eq:'Pull-up Bar',svg:SVG_CORE,desc:'Hohle Position, Beine schließen, Zehen an Stange.',scale:'Knie hoch'},
+  {id:'kb_swing',name:'KB Swing',cat:'conditioning',pattern:'Hinge',diff:2,eq:'Kettlebell',svg:SVG_KB,desc:'Hüft-Drive, KB auf Schulterhöhe (russisch) oder Overhead.',scale:'Niedrigeres Gewicht'},
+  {id:'box_jump',name:'Box Jump',cat:'conditioning',pattern:'Squat',diff:2,eq:'Box',svg:SVG_BOX,desc:'Beidbeiniger Sprung, voll auf Box landen, Hüfte strecken.',scale:'Step-Up'},
+  {id:'burpee',name:'Burpee',cat:'conditioning',pattern:'Engine',diff:2,eq:'Bodyweight',svg:SVG_BURPEE,desc:'Brust am Boden, hochspringen, Klatschen über Kopf.',scale:'Step-back Burpee'},
+  {id:'wall_ball',name:'Wall Ball',cat:'conditioning',pattern:'Squat',diff:2,eq:'Med Ball',svg:SVG_SQUAT,desc:'Squat mit Med-Ball, explosiver Wurf an Ziel.',scale:'Leichterer Ball'},
+  {id:'double_under',name:'Double Under',cat:'conditioning',pattern:'Engine',diff:3,eq:'Springseil',svg:SVG_RUN,desc:'Seil zweimal pro Sprung unter den Füßen.',scale:'Single Under'},
+  {id:'row',name:'Row',cat:'conditioning',pattern:'Engine',diff:2,eq:'Rower',svg:SVG_ROW,desc:'Beine → Hüfte → Arme. Gleichmäßiges Tempo.',scale:'Niedrigerer Damper'},
+  {id:'run',name:'Lauf',cat:'conditioning',pattern:'Engine',diff:2,eq:'-',svg:SVG_RUN,desc:'Aufrechte Haltung, Mittelfuß-Aufsatz, ruhige Atmung.',scale:'Walking'},
+];
+
+let userSettings = {trainingDays:['mon','wed','fri'],equipment:['barbell','kettlebell','pullup_bar','box']};
+let currentExFilter = 'all';
+
+function settingsKey(){ return currentUser ? 'wod_settings_'+currentUser.id : 'wod_settings_default'; }
+function loadSettings(){ try{ const raw=localStorage.getItem(settingsKey()); if(raw) userSettings=JSON.parse(raw); }catch(e){} renderSettingsUI(); }
+function saveSettings(){ localStorage.setItem(settingsKey(),JSON.stringify(userSettings)); toast('✅ Einstellungen gespeichert'); }
+
+function renderSettingsUI(){
+  document.querySelectorAll('#days-row .chip').forEach(c=>{
+    c.classList.toggle('on', userSettings.trainingDays.includes(c.dataset.day));
+  });
+  document.querySelectorAll('#eq-row .chip').forEach(c=>{
+    c.classList.add('eq');
+    c.classList.toggle('on', userSettings.equipment.includes(c.dataset.eq));
+  });
+  if(currentUser){
+    const sel=document.getElementById('set-level-edit');
+    if(sel) sel.value = currentUser.level || 'intermediate';
+  }
+}
+
+function toggleDay(d){
+  const i=userSettings.trainingDays.indexOf(d);
+  if(i>=0) userSettings.trainingDays.splice(i,1); else userSettings.trainingDays.push(d);
+  renderSettingsUI();
+}
+function toggleEq(e){
+  const i=userSettings.equipment.indexOf(e);
+  if(i>=0) userSettings.equipment.splice(i,1); else userSettings.equipment.push(e);
+  renderSettingsUI();
+}
+async function changeLevel(lvl){
+  if(!currentUser) return;
+  currentUser.level = lvl;
+  document.getElementById('set-level').textContent = LEVELS[lvl]||lvl;
+  try{ await sb('PATCH','wod_profiles?id=eq.'+currentUser.id,{level:lvl}); toast('✅ Level aktualisiert'); }
+  catch(e){ toast('Lokal gespeichert'); }
+}
+
+function exportData(){
+  const data = {profile:currentUser, settings:userSettings, exportedAt:new Date().toISOString()};
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download='wod-trainer-'+(currentUser?.name||'profile')+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  toast('⬇ Export gestartet');
+}
+function resetSettings(){
+  if(!confirm('Alle Einstellungen für dieses Profil zurücksetzen?')) return;
+  userSettings = {trainingDays:['mon','wed','fri'],equipment:['barbell','kettlebell','pullup_bar','box']};
+  localStorage.removeItem(settingsKey());
+  renderSettingsUI();
+  toast('🗑 Zurückgesetzt');
+}
+
+// ─── ÜBUNGEN ───
+function renderExList(){
+  const list = currentExFilter==='all' ? EX_DB : EX_DB.filter(e=>e.cat===currentExFilter);
+  const stars = n => '★'.repeat(n)+'☆'.repeat(5-n);
+  document.getElementById('ex-list').innerHTML = list.map(e=>`
+    <div class="ei" onclick="showExDetail('${e.id}')">
+      <div class="ex-img">${e.svg}</div>
+      <div style="flex:1">
+        <strong>${e.name}</strong>
+        <div style="font-size:12px;color:#888">${e.cat[0].toUpperCase()+e.cat.slice(1)} · ${e.pattern} · <span style="color:#ff6b00">${stars(e.diff)}</span> · ${e.eq}</div>
+      </div>
+      <span style="color:#555;font-size:18px">›</span>
+    </div>
+  `).join('');
+}
+function filterEx(cat){
+  currentExFilter = cat;
+  document.querySelectorAll('#ex-filter .chip').forEach(c=>c.classList.toggle('on',c.dataset.cat===cat));
+  renderExList();
+}
+function showExDetail(id){
+  const e = EX_DB.find(x=>x.id===id); if(!e) return;
+  const stars = '★'.repeat(e.diff)+'☆'.repeat(5-e.diff);
+  document.getElementById('ex-modal-content').innerHTML = `
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+      <div class="ex-img" style="width:64px;height:64px">${e.svg.replace('width="36"','width="50"').replace('height="36"','height="50"')}</div>
+      <div><h3 style="color:#ff6b00;margin:0;font-size:20px">${e.name}</h3><div style="font-size:12px;color:#888;margin-top:3px">${e.pattern} · ${e.eq}</div></div>
+    </div>
+    <div style="margin-bottom:12px"><span class="badge bo">${e.cat}</span><span class="badge bb" style="margin-left:6px">${stars}</span></div>
+    <div style="font-size:14px;line-height:1.6;color:#ddd;margin-bottom:14px"><strong style="color:#ff6b00">Technik:</strong><br>${e.desc}</div>
+    <div style="font-size:14px;line-height:1.6;color:#ddd"><strong style="color:#ff6b00">Skalierung:</strong><br>${e.scale}</div>
+  `;
+  document.getElementById('ex-modal-bg').classList.add('show');
+}
+function closeExModal(){ document.getElementById('ex-modal-bg').classList.remove('show'); }
+
+// ─── PDF ───
+function exportPdf(){
+  go('wod', document.querySelectorAll('nav button')[1]);
+  setTimeout(()=>window.print(), 200);
+}
+
 // ─── INIT ───
 async function init(){
+  renderExList();
   await loadProfiles();
   const uid=localStorage.getItem('wod_uid');
   if(uid){
