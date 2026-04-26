@@ -94,6 +94,8 @@
   <div class="sub">Wähle dein Profil</div>
   <div class="profile-list" id="profile-list"></div>
   <button class="btn-add" onclick="showNewProfile()">+ Neues Profil erstellen</button>
+  <button id="btn-back" onclick="backToApp()" style="display:none;margin-top:12px;background:none;border:none;color:#888;font-size:14px;cursor:pointer;text-decoration:underline">← Zurück (ohne Wechsel)</button>
+  <button id="btn-back" onclick="backToApp()" style="display:none;margin-top:12px;background:none;border:none;color:#888;font-size:14px;cursor:pointer;text-decoration:underline">← Zurück</button>
 </div>
 
 <!-- NEW PROFILE MODAL -->
@@ -353,10 +355,23 @@ function loadUser(uid){
   loadUserData();
 }
 
+function backToApp(){
+  if(!currentUser) return;
+  document.getElementById("profile-screen").style.display="none";
+  document.getElementById("app").style.display="block";
+}
+function backToApp(){
+  if(!currentUser) return;
+  document.getElementById('profile-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+}
 function switchUser(){
+  var wasLoggedIn = !!currentUser;
   currentUser=null;
   document.getElementById('app').style.display='none';
   document.getElementById('profile-screen').style.display='flex';
+  if(wasLoggedIn) document.getElementById('btn-back').style.display='block';
+  else document.getElementById('btn-back').style.display='none';
   renderProfiles();
 }
 
