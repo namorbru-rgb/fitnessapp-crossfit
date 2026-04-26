@@ -1,0 +1,10 @@
+{
+  "name": "wod-engine",
+  "version": "0.2.0",
+  "description": "Adaptive WOD-Generator Engine",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node test/smoke.js"
+  },
+  "license": "MIT"
+}
