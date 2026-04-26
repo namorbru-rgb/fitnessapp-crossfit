@@ -7,10 +7,47 @@
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d0d0d;color:#fff;min-height:100vh}
-    header{background:#1a1a1a;border-bottom:2px solid #ff6b00;padding:16px 20px;display:flex;align-items:center;gap:12px}
-    header h1{font-size:22px;font-weight:700}
+    
+    /* PROFILE SCREEN */
+    #profile-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:30px}
+    #profile-screen h1{font-size:28px;margin-bottom:6px}
+    #profile-screen .sub{color:#888;font-size:14px;margin-bottom:40px}
+    .profile-list{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+    .profile-card{display:flex;align-items:center;gap:16px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:16px;cursor:pointer;transition:border-color .2s}
+    .profile-card:hover{border-color:#ff6b00}
+    .profile-avatar{width:52px;height:52px;border-radius:50%;background:#ff6b00;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+    .profile-info h3{font-size:16px;margin-bottom:3px}
+    .profile-info p{font-size:12px;color:#888}
+    .profile-del{margin-left:auto;background:none;border:none;color:#555;font-size:18px;cursor:pointer;padding:4px 8px}
+    .profile-del:hover{color:#f44}
+    .btn-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:360px;padding:14px;background:none;border:2px dashed #333;border-radius:12px;color:#666;font-size:15px;cursor:pointer;transition:all .2s}
+    .btn-add:hover{border-color:#ff6b00;color:#ff6b00}
+
+    /* NEW PROFILE MODAL */
+    .modal-bg{display:none;position:fixed;inset:0;background:#0009;z-index:100;align-items:center;justify-content:center}
+    .modal-bg.show{display:flex}
+    .modal{background:#1a1a1a;border-radius:16px;padding:28px;width:90%;max-width:360px;border:1px solid #333}
+    .modal h3{font-size:18px;margin-bottom:20px;color:#ff6b00}
+    .modal input,.modal select{width:100%;padding:12px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;font-size:15px;margin-bottom:12px}
+    .modal input:focus,.modal select:focus{outline:none;border-color:#ff6b00}
+    .avatar-pick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+    .av-opt{width:44px;height:44px;border-radius:50%;background:#222;border:2px solid transparent;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .av-opt.sel{border-color:#ff6b00}
+    .modal-btns{display:flex;gap:10px;margin-top:8px}
+    .modal-btns button{flex:1;padding:12px;border-radius:8px;border:none;font-size:15px;font-weight:600;cursor:pointer}
+    .btn-cancel{background:#222;color:#888}
+    .btn-create{background:#ff6b00;color:#fff}
+
+    /* MAIN APP */
+    #app{display:none}
+    header{background:#1a1a1a;border-bottom:2px solid #ff6b00;padding:12px 16px;display:flex;align-items:center;gap:12px}
+    header h1{font-size:20px;font-weight:700;flex:1}
+    .user-pill{display:flex;align-items:center;gap:8px;background:#222;padding:6px 12px 6px 6px;border-radius:30px;cursor:pointer;border:1px solid #333}
+    .user-pill:hover{border-color:#ff6b00}
+    .user-pill .av{width:28px;height:28px;border-radius:50%;background:#ff6b00;display:flex;align-items:center;justify-content:center;font-size:14px}
+    .user-pill span{font-size:13px}
     nav{display:flex;background:#111;border-bottom:1px solid #333;overflow-x:auto}
-    nav button{flex:1;min-width:80px;padding:14px 8px;background:none;border:none;color:#888;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+    nav button{flex:1;min-width:72px;padding:12px 6px;background:none;border:none;color:#888;font-size:12px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
     nav button.active{color:#ff6b00;border-bottom-color:#ff6b00}
     .page{display:none;padding:20px;max-width:600px;margin:0 auto}
     .page.active{display:block}
@@ -18,118 +55,434 @@
     .card h2{font-size:18px;margin-bottom:12px;color:#ff6b00}
     .wod-block{background:#222;border-radius:8px;padding:14px;margin-bottom:10px;border-left:3px solid #ff6b00}
     .wod-block .lbl{font-size:11px;text-transform:uppercase;color:#ff6b00;letter-spacing:1px;margin-bottom:6px}
-    .wod-block .cnt{font-size:15px;line-height:1.6}
+    .wod-block .cnt{font-size:14px;line-height:1.7}
     .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-right:6px}
     .bo{background:#ff6b0022;color:#ff6b00;border:1px solid #ff6b00}
     .bg{background:#4CAF5022;color:#4CAF50;border:1px solid #4CAF50}
     .bb{background:#2196F322;color:#2196F3;border:1px solid #2196F3}
-    .btn{display:block;width:100%;padding:16px;background:#ff6b00;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
-    .btns{background:#222;border:1px solid #444}
+    .btn{display:block;width:100%;padding:14px;background:#ff6b00;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:14px}
+    .btns{background:#222;border:1px solid #444;color:#ccc}
     .pb{background:#222;border-radius:6px;height:8px;margin-top:6px;overflow:hidden}
     .pf{height:100%;border-radius:6px;background:linear-gradient(90deg,#ff6b00,#ff9500)}
-    .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
     .st{text-align:center}
-    .st .v{font-size:32px;font-weight:700;color:#ff6b00}
-    .st .l{font-size:12px;color:#888;margin-top:4px}
+    .st .v{font-size:28px;font-weight:700;color:#ff6b00}
+    .st .l{font-size:11px;color:#888;margin-top:3px}
     .ei{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #222}
+    .ei:last-child{border:none}
     .eic{width:44px;height:44px;background:#ff6b0022;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-    .w{color:#4CAF50;font-weight:600}
     .rg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
     .rg label{font-size:12px;color:#888;display:block;margin-bottom:6px}
     .stars{display:flex;gap:4px}
-    .star{width:28px;height:28px;background:#333;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+    .star{width:26px;height:26px;background:#333;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;user-select:none}
     .star.on{background:#ff6b00}
+    .w{color:#4CAF50;font-weight:600}
+    .weight-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .weight-edit{display:flex;align-items:center;gap:8px}
+    .weight-edit button{width:28px;height:28px;background:#333;border:none;border-radius:6px;color:#fff;font-size:16px;cursor:pointer}
+    .weight-edit input{width:70px;text-align:center;background:#111;border:1px solid #333;border-radius:6px;color:#4CAF50;font-size:15px;font-weight:600;padding:4px}
+    .hist-item{padding:10px 0;border-bottom:1px solid #222}
+    .hist-item:last-child{border:none}
   </style>
 </head>
 <body>
-<header><span style="font-size:28px">🏋️</span><div><h1>WOD Trainer</h1><div style="font-size:12px;color:#888">CrossFit · Intelligent · Adaptiv</div></div></header>
-<nav>
-  <button class="active" onclick="go('start',this)">🏠 Start</button>
-  <button onclick="go('wod',this)">💪 WOD</button>
-  <button onclick="go('track',this)">📊 Tracking</button>
-  <button onclick="go('ex',this)">📚 Übungen</button>
-  <button onclick="go('set',this)">⚙️ Settings</button>
-</nav>
 
-<div id="start" class="page active">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">Guten Abend 👋</h2><div style="font-size:13px;color:#888">So, 26. Apr</div></div>
-    <div style="text-align:center;margin-bottom:20px"><div style="font-size:72px;font-weight:700;color:#ff6b00">80</div><div style="color:#ccc;font-size:13px">Readiness Score</div><div style="color:#4CAF50;font-size:12px;margin-top:4px">● Bereit für intensives Training</div></div>
-    <div class="sg"><div class="st"><div class="v">6h</div><div class="l">Schlaf</div></div><div class="st"><div class="v">62</div><div class="l">HRV</div></div><div class="st"><div class="v">58</div><div class="l">Puls</div></div></div>
-  </div>
-  <div class="card">
-    <h2>Nächstes Training</h2>
-    <div style="margin-bottom:10px"><span class="badge bo">Mi 05:00</span><span class="badge bg">Standard WOD</span></div>
-    <div style="font-size:14px;color:#888;margin-bottom:14px">Strength + Metcon · ~55 Min</div>
-    <button class="btn" onclick="go('wod',document.querySelectorAll('nav button')[1])">WOD anzeigen →</button>
-  </div>
-  <div class="card">
-    <h2>Tagesform</h2>
-    <div class="rg">
-      <div><label>Schlafqualität</label><div class="stars"><div class="star on">★</div><div class="star on">★</div><div class="star on">★</div><div class="star on">★</div><div class="star">★</div></div></div>
-      <div><label>Energielevel</label><div class="stars"><div class="star on">★</div><div class="star on">★</div><div class="star on">★</div><div class="star">★</div><div class="star">★</div></div></div>
-      <div><label>Motivation</label><div class="stars"><div class="star on">★</div><div class="star on">★</div><div class="star on">★</div><div class="star on">★</div><div class="star on">★</div></div></div>
-      <div><label>Muskelkater</label><div class="stars"><div class="star on">★</div><div class="star on">★</div><div class="star">★</div><div class="star">★</div><div class="star">★</div></div></div>
+<!-- PROFILE SCREEN -->
+<div id="profile-screen">
+  <div style="font-size:48px;margin-bottom:12px">🏋️</div>
+  <h1>WOD Trainer</h1>
+  <div class="sub">Wähle dein Profil</div>
+  <div class="profile-list" id="profile-list"></div>
+  <button class="btn-add" onclick="showNewProfile()">+ Neues Profil erstellen</button>
+</div>
+
+<!-- NEW PROFILE MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3>Neues Profil</h3>
+    <div class="avatar-pick" id="avatar-pick">
+      <div class="av-opt sel" onclick="selectAv(this,'🏋️')">🏋️</div>
+      <div class="av-opt" onclick="selectAv(this,'🔥')">🔥</div>
+      <div class="av-opt" onclick="selectAv(this,'⚡')">⚡</div>
+      <div class="av-opt" onclick="selectAv(this,'💪')">💪</div>
+      <div class="av-opt" onclick="selectAv(this,'🦅')">🦅</div>
+      <div class="av-opt" onclick="selectAv(this,'🐺')">🐺</div>
+      <div class="av-opt" onclick="selectAv(this,'🎯')">🎯</div>
+      <div class="av-opt" onclick="selectAv(this,'🚀')">🚀</div>
     </div>
-    <button class="btn btns" style="margin-top:14px">Speichern</button>
+    <input id="new-name" placeholder="Name" maxlength="20">
+    <select id="new-level">
+      <option value="beginner">Beginner</option>
+      <option value="intermediate" selected>Intermediate</option>
+      <option value="advanced">Advanced</option>
+      <option value="elite">Elite</option>
+    </select>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="hideModal()">Abbrechen</button>
+      <button class="btn-create" onclick="createProfile()">Erstellen</button>
+    </div>
   </div>
 </div>
 
-<div id="wod" class="page">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="margin:0">Mittwoch WOD</h2><span class="badge bb">55 Min</span></div>
-    <div style="font-size:12px;color:#888;margin-bottom:16px">Standard WOD · Strength + Metcon</div>
-    <div class="wod-block"><div class="lbl">🔥 Warm-Up · 10 Min</div><div class="cnt">3 Runden: 10× Hip Circle · 10× Air Squat · 10× Arm Circle · 400m Lauf</div></div>
-    <div class="wod-block"><div class="lbl">🏋️ Strength · 15 Min</div><div class="cnt">Back Squat 5×3<br><span class="w">90 kg (↑ von 85 kg)</span> · Pause: 3 Min</div></div>
-    <div class="wod-block"><div class="lbl">⚡ Main WOD · 20 Min AMRAP</div><div class="cnt">15× KB Swing <span class="w">24 kg</span> · 12× Box Jump 60cm<br>9× Pull-Up · 6× Hang Power Clean <span class="w">60 kg</span></div></div>
-    <div class="wod-block"><div class="lbl">🧘 Cooldown · 8 Min</div><div class="cnt">Pigeon Pose 2×90s · Hamstring Stretch · Thorax-Rotation</div></div>
-    <button class="btn">▶ Training starten</button>
-    <button class="btn btns" style="margin-top:8px">📄 Als PDF exportieren</button>
-  </div>
-</div>
+<!-- MAIN APP -->
+<div id="app">
+  <header>
+    <span style="font-size:24px">🏋️</span>
+    <h1>WOD Trainer</h1>
+    <div class="user-pill" onclick="switchUser()">
+      <div class="av" id="header-av">🏋️</div>
+      <span id="header-name">User</span>
+    </div>
+  </header>
+  <nav>
+    <button class="active" onclick="go('start',this)">🏠 Start</button>
+    <button onclick="go('wod',this)">💪 WOD</button>
+    <button onclick="go('track',this)">📊 Tracking</button>
+    <button onclick="go('ex',this)">📚 Übungen</button>
+    <button onclick="go('set',this)">⚙️ Settings</button>
+  </nav>
 
-<div id="track" class="page">
-  <div class="card"><h2>Diese Woche</h2><div class="sg"><div class="st"><div class="v">2</div><div class="l">Trainings</div></div><div class="st"><div class="v">110</div><div class="l">Minuten</div></div><div class="st"><div class="v">↑8%</div><div class="l">Volumen</div></div></div></div>
-  <div class="card">
-    <h2>Gewichtsfortschritt</h2>
-    <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Back Squat</span><span style="color:#4CAF50">90 kg</span></div><div class="pb"><div class="pf" style="width:75%"></div></div></div>
-    <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Deadlift</span><span style="color:#4CAF50">120 kg</span></div><div class="pb"><div class="pf" style="width:85%"></div></div></div>
-    <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Power Clean</span><span style="color:#4CAF50">60 kg</span></div><div class="pb"><div class="pf" style="width:55%"></div></div></div>
-    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>KB Swing</span><span style="color:#4CAF50">24 kg</span></div><div class="pb"><div class="pf" style="width:60%"></div></div></div>
+  <div id="start" class="page active">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h2 style="margin:0" id="greeting">Hallo!</h2>
+        <div style="font-size:13px;color:#888" id="today-date"></div>
+      </div>
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:72px;font-weight:700;color:#ff6b00" id="readiness-score">–</div>
+        <div style="color:#ccc;font-size:13px">Readiness Score</div>
+        <div style="font-size:12px;margin-top:4px" id="readiness-label">Tagesform eingeben ↓</div>
+      </div>
+      <div class="sg">
+        <div class="st"><div class="v" id="stat-sleep">–</div><div class="l">Schlaf</div></div>
+        <div class="st"><div class="v" id="stat-hrv">–</div><div class="l">HRV</div></div>
+        <div class="st"><div class="v" id="stat-pulse">–</div><div class="l">Puls</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Nächstes Training</h2>
+      <div style="margin-bottom:10px"><span class="badge bo" id="next-day">Mi 05:00</span><span class="badge bg">Standard WOD</span></div>
+      <div style="font-size:14px;color:#888;margin-bottom:14px">Strength + Metcon · ~55 Min</div>
+      <button class="btn" onclick="go('wod',document.querySelectorAll('nav button')[1])">WOD anzeigen →</button>
+    </div>
+    <div class="card">
+      <h2>Tagesform</h2>
+      <div class="rg">
+        <div><label>Schlafqualität</label><div class="stars" id="r-sleep"><div class="star on" onclick="setStar('r-sleep',1)">★</div><div class="star on" onclick="setStar('r-sleep',2)">★</div><div class="star on" onclick="setStar('r-sleep',3)">★</div><div class="star" onclick="setStar('r-sleep',4)">★</div><div class="star" onclick="setStar('r-sleep',5)">★</div></div></div>
+        <div><label>Energielevel</label><div class="stars" id="r-energy"><div class="star on" onclick="setStar('r-energy',1)">★</div><div class="star on" onclick="setStar('r-energy',2)">★</div><div class="star on" onclick="setStar('r-energy',3)">★</div><div class="star" onclick="setStar('r-energy',4)">★</div><div class="star" onclick="setStar('r-energy',5)">★</div></div></div>
+        <div><label>Motivation</label><div class="stars" id="r-moti"><div class="star on" onclick="setStar('r-moti',1)">★</div><div class="star on" onclick="setStar('r-moti',2)">★</div><div class="star on" onclick="setStar('r-moti',3)">★</div><div class="star on" onclick="setStar('r-moti',4)">★</div><div class="star" onclick="setStar('r-moti',5)">★</div></div></div>
+        <div><label>Muskelkater</label><div class="stars" id="r-doms"><div class="star on" onclick="setStar('r-doms',1)">★</div><div class="star on" onclick="setStar('r-doms',2)">★</div><div class="star" onclick="setStar('r-doms',3)">★</div><div class="star" onclick="setStar('r-doms',4)">★</div><div class="star" onclick="setStar('r-doms',5)">★</div></div></div>
+      </div>
+      <input id="r-hrv" placeholder="HRV (optional)" type="number" style="width:100%;padding:10px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;font-size:14px;margin-top:12px">
+      <input id="r-pulse" placeholder="Ruhepuls (optional)" type="number" style="width:100%;padding:10px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;font-size:14px;margin-top:8px">
+      <button class="btn" onclick="saveReadiness()">Speichern</button>
+    </div>
   </div>
-  <div class="card">
-    <h2>Letzte Trainings</h2>
-    <div style="padding:10px 0;border-bottom:1px solid #222"><div style="display:flex;justify-content:space-between"><span>Mo, 21. Apr</span><span class="badge bg">Gut</span></div><div style="font-size:12px;color:#888;margin-top:4px">Strength + Metcon · 58 Min · 8 Runden</div></div>
-    <div style="padding:10px 0;border-bottom:1px solid #222"><div style="display:flex;justify-content:space-between"><span>Fr, 18. Apr</span><span class="badge bo">Streng</span></div><div style="font-size:12px;color:#888;margin-top:4px">Engine Day · 52 Min · 7 Runden</div></div>
-    <div style="padding:10px 0"><div style="display:flex;justify-content:space-between"><span>Mi, 16. Apr</span><span class="badge bg">Gut</span></div><div style="font-size:12px;color:#888;margin-top:4px">Krafttag · 60 Min</div></div>
-  </div>
-</div>
 
-<div id="ex" class="page">
-  <div class="card">
-    <h2>Übungsdatenbank</h2>
-    <div style="margin-bottom:16px"><span class="badge bo">Alle</span><span class="badge bb">Strength</span><span class="badge bb">Gymnastics</span><span class="badge bb">Conditioning</span></div>
-    <div class="ei"><div class="eic">🏋️</div><div><strong>Back Squat</strong><div style="font-size:12px;color:#888">Strength · Squat · ★★★ · Barbell</div></div></div>
-    <div class="ei"><div class="eic">💀</div><div><strong>Deadlift</strong><div style="font-size:12px;color:#888">Strength · Hinge · ★★★ · Barbell</div></div></div>
-    <div class="ei"><div class="eic">🔄</div><div><strong>Power Clean</strong><div style="font-size:12px;color:#888">Strength · Pull · ★★★★ · Barbell</div></div></div>
-    <div class="ei"><div class="eic">🤸</div><div><strong>Pull-Up</strong><div style="font-size:12px;color:#888">Gymnastics · Pull · ★★ · Bodyweight</div></div></div>
-    <div class="ei"><div class="eic">🫙</div><div><strong>KB Swing</strong><div style="font-size:12px;color:#888">Conditioning · Hinge · ★★ · Kettlebell</div></div></div>
-    <div class="ei" style="border:none"><div class="eic">📦</div><div><strong>Box Jump</strong><div style="font-size:12px;color:#888">Conditioning · Squat · ★★ · Box</div></div></div>
+  <div id="wod" class="page">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h2 style="margin:0">Mittwoch WOD</h2><span class="badge bb">55 Min</span>
+      </div>
+      <div style="font-size:12px;color:#888;margin-bottom:16px">Standard WOD · Strength + Metcon</div>
+      <div class="wod-block"><div class="lbl">🔥 Warm-Up · 10 Min</div><div class="cnt">3 Runden: 10× Hip Circle · 10× Air Squat · 10× Arm Circle · 400m Lauf</div></div>
+      <div class="wod-block"><div class="lbl">🏋️ Strength · 15 Min</div><div class="cnt">Back Squat 5×3<br><span class="w" id="wod-squat-weight">– kg</span> · Pause: 3 Min</div></div>
+      <div class="wod-block"><div class="lbl">⚡ Main WOD · 20 Min AMRAP</div><div class="cnt">15× KB Swing <span class="w" id="wod-kb-weight">– kg</span> · 12× Box Jump 60cm<br>9× Pull-Up · 6× Hang Power Clean <span class="w" id="wod-clean-weight">– kg</span></div></div>
+      <div class="wod-block"><div class="lbl">🧘 Cooldown · 8 Min</div><div class="cnt">Pigeon Pose 2×90s · Hamstring Stretch · Thorax-Rotation</div></div>
+      <button class="btn">▶ Training starten</button>
+      <button class="btn btns" style="margin-top:8px">📄 Als PDF exportieren</button>
+    </div>
   </div>
-</div>
 
-<div id="set" class="page">
-  <div class="card"><h2>Trainingstage</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge bo">Mo</span><span class="badge" style="background:#222;border:1px solid #444">Di</span><span class="badge bo">Mi</span><span class="badge" style="background:#222;border:1px solid #444">Do</span><span class="badge bo">Fr</span><span class="badge" style="background:#222;border:1px solid #444">Sa</span><span class="badge" style="background:#222;border:1px solid #444">So</span></div></div>
-  <div class="card"><h2>Ziele</h2><div style="display:flex;flex-direction:column;gap:12px"><label style="display:flex;justify-content:space-between;align-items:center">Kraft<input type="range" min="0" max="100" value="70" style="width:140px;accent-color:#ff6b00"></label><label style="display:flex;justify-content:space-between;align-items:center">VO₂max<input type="range" min="0" max="100" value="50" style="width:140px;accent-color:#ff6b00"></label><label style="display:flex;justify-content:space-between;align-items:center">Gewicht<input type="range" min="0" max="100" value="30" style="width:140px;accent-color:#ff6b00"></label></div></div>
-  <div class="card"><h2>Equipment</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge bg">Barbell</span><span class="badge bg">Kettlebell</span><span class="badge bg">Pull-up Bar</span><span class="badge bg">Box</span><span class="badge" style="background:#222;border:1px solid #444">Rings</span><span class="badge" style="background:#222;border:1px solid #444">Rower</span></div></div>
+  <div id="track" class="page">
+    <div class="card"><h2>Diese Woche</h2>
+      <div class="sg">
+        <div class="st"><div class="v" id="t-count">0</div><div class="l">Trainings</div></div>
+        <div class="st"><div class="v" id="t-min">0</div><div class="l">Minuten</div></div>
+        <div class="st"><div class="v">–</div><div class="l">Volumen</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Meine Gewichte</h2>
+      <div class="weight-row"><span>Back Squat</span><div class="weight-edit"><button onclick="adjW('squat',-2.5)">−</button><input id="w-squat" type="number" step="2.5"><button onclick="adjW('squat',2.5)">+</button></div></div>
+      <div class="weight-row"><span>Deadlift</span><div class="weight-edit"><button onclick="adjW('deadlift',-2.5)">−</button><input id="w-deadlift" type="number" step="2.5"><button onclick="adjW('deadlift',2.5)">+</button></div></div>
+      <div class="weight-row"><span>Power Clean</span><div class="weight-edit"><button onclick="adjW('clean',-2.5)">−</button><input id="w-clean" type="number" step="2.5"><button onclick="adjW('clean',2.5)">+</button></div></div>
+      <div class="weight-row" style="margin:0"><span>KB Swing</span><div class="weight-edit"><button onclick="adjW('kb',-4)">−</button><input id="w-kb" type="number" step="4"><button onclick="adjW('kb',4)">+</button></div></div>
+      <button class="btn" onclick="saveWeights()" style="margin-top:16px">Speichern</button>
+    </div>
+    <div class="card">
+      <h2>Letzte Trainings</h2>
+      <div id="history-list"><div style="color:#888;font-size:14px">Noch keine Trainings erfasst.</div></div>
+    </div>
+  </div>
+
+  <div id="ex" class="page">
+    <div class="card">
+      <h2>Übungsdatenbank</h2>
+      <div style="margin-bottom:16px"><span class="badge bo">Alle</span><span class="badge bb">Strength</span><span class="badge bb">Gymnastics</span><span class="badge bb">Conditioning</span></div>
+      <div class="ei"><div class="eic">🏋️</div><div><strong>Back Squat</strong><div style="font-size:12px;color:#888">Strength · Squat · ★★★ · Barbell</div></div></div>
+      <div class="ei"><div class="eic">💀</div><div><strong>Deadlift</strong><div style="font-size:12px;color:#888">Strength · Hinge · ★★★ · Barbell</div></div></div>
+      <div class="ei"><div class="eic">🔄</div><div><strong>Power Clean</strong><div style="font-size:12px;color:#888">Strength · Pull · ★★★★ · Barbell</div></div></div>
+      <div class="ei"><div class="eic">🤸</div><div><strong>Pull-Up</strong><div style="font-size:12px;color:#888">Gymnastics · Pull · ★★ · Bodyweight</div></div></div>
+      <div class="ei"><div class="eic">🫙</div><div><strong>KB Swing</strong><div style="font-size:12px;color:#888">Conditioning · Hinge · ★★ · Kettlebell</div></div></div>
+      <div class="ei"><div class="eic">📦</div><div><strong>Box Jump</strong><div style="font-size:12px;color:#888">Conditioning · Squat · ★★ · Box</div></div></div>
+    </div>
+  </div>
+
+  <div id="set" class="page">
+    <div class="card"><h2>Profil</h2>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div style="width:60px;height:60px;border-radius:50%;background:#ff6b00;display:flex;align-items:center;justify-content:center;font-size:30px" id="set-av">🏋️</div>
+        <div><div style="font-size:18px;font-weight:700" id="set-name">–</div><div style="font-size:13px;color:#888" id="set-level">–</div></div>
+      </div>
+      <button class="btn btns" onclick="switchUser()" style="margin-top:14px">👥 Profil wechseln</button>
+    </div>
+    <div class="card"><h2>Trainingstage</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="day-picker">
+        <span class="badge bo day-btn" data-d="Mo">Mo</span>
+        <span class="badge day-btn" style="background:#222;border:1px solid #444" data-d="Di">Di</span>
+        <span class="badge bo day-btn" data-d="Mi">Mi</span>
+        <span class="badge day-btn" style="background:#222;border:1px solid #444" data-d="Do">Do</span>
+        <span class="badge bo day-btn" data-d="Fr">Fr</span>
+        <span class="badge day-btn" style="background:#222;border:1px solid #444" data-d="Sa">Sa</span>
+        <span class="badge day-btn" style="background:#222;border:1px solid #444" data-d="So">So</span>
+      </div>
+    </div>
+    <div class="card"><h2>Ziele</h2>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <label style="display:flex;justify-content:space-between;align-items:center">Kraft<input type="range" min="0" max="100" value="70" style="width:140px;accent-color:#ff6b00"></label>
+        <label style="display:flex;justify-content:space-between;align-items:center">VO₂max<input type="range" min="0" max="100" value="50" style="width:140px;accent-color:#ff6b00"></label>
+        <label style="display:flex;justify-content:space-between;align-items:center">Gewicht<input type="range" min="0" max="100" value="30" style="width:140px;accent-color:#ff6b00"></label>
+      </div>
+    </div>
+    <div class="card"><h2>Equipment</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge bg">Barbell</span><span class="badge bg">Kettlebell</span><span class="badge bg">Pull-up Bar</span><span class="badge bg">Box</span>
+        <span class="badge" style="background:#222;border:1px solid #444">Rings</span><span class="badge" style="background:#222;border:1px solid #444">Rower</span>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
+// ─── DEFAULTS ───
+const DEFAULT_WEIGHTS = {squat:80,deadlift:100,clean:50,kb:20};
+const LEVELS = {beginner:'Beginner',intermediate:'Intermediate',advanced:'Advanced',elite:'Elite'};
+let currentUser = null;
+let selectedAv = '🏋️';
+
+// ─── STORAGE ───
+function getProfiles(){ return JSON.parse(localStorage.getItem('wod_profiles')||'[]'); }
+function saveProfiles(p){ localStorage.setItem('wod_profiles',JSON.stringify(p)); }
+function getUserData(uid){ return JSON.parse(localStorage.getItem('wod_user_'+uid)||'{}'); }
+function saveUserData(uid,d){ localStorage.setItem('wod_user_'+uid,JSON.stringify(d)); }
+
+// ─── PROFILE SCREEN ───
+function renderProfiles(){
+  const profiles = getProfiles();
+  const list = document.getElementById('profile-list');
+  if(profiles.length===0){
+    list.innerHTML='<div style="color:#888;font-size:14px;text-align:center">Noch kein Profil. Erstelle dein erstes!</div>';
+    return;
+  }
+  list.innerHTML = profiles.map(p=>`
+    <div class="profile-card" onclick="loadUser('${p.id}')">
+      <div class="profile-avatar">${p.avatar}</div>
+      <div class="profile-info">
+        <h3>${p.name}</h3>
+        <p>${LEVELS[p.level]||p.level} · ${getUserData(p.id).trainings||0} Trainings</p>
+      </div>
+      <button class="profile-del" onclick="event.stopPropagation();deleteProfile('${p.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function deleteProfile(id){
+  if(!confirm('Profil löschen?')) return;
+  let p = getProfiles().filter(u=>u.id!==id);
+  saveProfiles(p);
+  localStorage.removeItem('wod_user_'+id);
+  renderProfiles();
+}
+
+function showNewProfile(){
+  document.getElementById('modal-bg').classList.add('show');
+  document.getElementById('new-name').focus();
+}
+function hideModal(){ document.getElementById('modal-bg').classList.remove('show'); }
+function selectAv(el,av){
+  document.querySelectorAll('.av-opt').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel'); selectedAv=av;
+}
+
+function createProfile(){
+  const name = document.getElementById('new-name').value.trim();
+  const level = document.getElementById('new-level').value;
+  if(!name) return alert('Name eingeben');
+  const id = 'u_'+Date.now();
+  const profiles = getProfiles();
+  profiles.push({id,name,avatar:selectedAv,level});
+  saveProfiles(profiles);
+  saveUserData(id,{weights:{...DEFAULT_WEIGHTS},trainings:0,history:[]});
+  hideModal();
+  document.getElementById('new-name').value='';
+  loadUser(id);
+}
+
+// ─── LOAD USER ───
+function loadUser(uid){
+  const profiles = getProfiles();
+  currentUser = profiles.find(p=>p.id===uid);
+  if(!currentUser) return;
+  localStorage.setItem('wod_current',uid);
+
+  document.getElementById('profile-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+
+  document.getElementById('header-av').textContent = currentUser.avatar;
+  document.getElementById('header-name').textContent = currentUser.name;
+  document.getElementById('set-av').textContent = currentUser.avatar;
+  document.getElementById('set-name').textContent = currentUser.name;
+  document.getElementById('set-level').textContent = LEVELS[currentUser.level]||currentUser.level;
+
+  const hr = new Date().getHours();
+  const gr = hr<12?'Guten Morgen':(hr<18?'Guten Tag':'Guten Abend');
+  document.getElementById('greeting').textContent = gr+' '+currentUser.name+' '+currentUser.avatar;
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+
+  loadUserData();
+}
+
+function switchUser(){
+  currentUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('profile-screen').style.display='flex';
+  renderProfiles();
+}
+
+// ─── USER DATA ───
+function loadUserData(){
+  const d = getUserData(currentUser.id);
+  const w = d.weights||DEFAULT_WEIGHTS;
+
+  // Weights in Tracking
+  document.getElementById('w-squat').value=w.squat||80;
+  document.getElementById('w-deadlift').value=w.deadlift||100;
+  document.getElementById('w-clean').value=w.clean||50;
+  document.getElementById('w-kb').value=w.kb||20;
+
+  // Weights in WOD
+  document.getElementById('wod-squat-weight').textContent=w.squat+' kg';
+  document.getElementById('wod-kb-weight').textContent=w.kb+' kg';
+  document.getElementById('wod-clean-weight').textContent=w.clean+' kg';
+
+  // Readiness
+  const today = new Date().toDateString();
+  const r = (d.readiness||{})[today];
+  if(r){
+    updateScore(r);
+    setStar('r-sleep',r.sleep,true);
+    setStar('r-energy',r.energy,true);
+    setStar('r-moti',r.moti,true);
+    setStar('r-doms',r.doms,true);
+    if(r.hrv) document.getElementById('r-hrv').value=r.hrv;
+    if(r.pulse) document.getElementById('r-pulse').value=r.pulse;
+  }
+
+  // Training stats
+  const hist = d.history||[];
+  const thisWeek = hist.filter(h=>isThisWeek(h.date));
+  document.getElementById('t-count').textContent=thisWeek.length;
+  document.getElementById('t-min').textContent=thisWeek.reduce((a,h)=>a+(h.minutes||0),0);
+
+  // History list
+  const hList = document.getElementById('history-list');
+  if(hist.length===0){ hList.innerHTML='<div style="color:#888;font-size:14px">Noch keine Trainings erfasst.</div>'; }
+  else {
+    hList.innerHTML = hist.slice(-5).reverse().map(h=>`
+      <div class="hist-item">
+        <div style="display:flex;justify-content:space-between"><span>${h.date}</span><span class="badge ${h.feeling==='gut'?'bg':'bo'}">${h.feeling||'–'}</span></div>
+        <div style="font-size:12px;color:#888;margin-top:3px">${h.type||'Training'} · ${h.minutes||'–'} Min</div>
+      </div>
+    `).join('');
+  }
+}
+
+function isThisWeek(dateStr){
+  const d=new Date(dateStr), now=new Date();
+  const start=new Date(now); start.setDate(now.getDate()-now.getDay());
+  return d>=start;
+}
+
+function saveWeights(){
+  const d=getUserData(currentUser.id);
+  d.weights={
+    squat:parseFloat(document.getElementById('w-squat').value),
+    deadlift:parseFloat(document.getElementById('w-deadlift').value),
+    clean:parseFloat(document.getElementById('w-clean').value),
+    kb:parseFloat(document.getElementById('w-kb').value)
+  };
+  saveUserData(currentUser.id,d);
+  document.getElementById('wod-squat-weight').textContent=d.weights.squat+' kg';
+  document.getElementById('wod-kb-weight').textContent=d.weights.kb+' kg';
+  document.getElementById('wod-clean-weight').textContent=d.weights.clean+' kg';
+  alert('Gewichte gespeichert ✅');
+}
+
+function adjW(key,delta){
+  const inp=document.getElementById('w-'+key);
+  inp.value=Math.max(0,(parseFloat(inp.value)||0)+delta);
+}
+
+function saveReadiness(){
+  const sleep=getStarVal('r-sleep'), energy=getStarVal('r-energy'), moti=getStarVal('r-moti'), doms=getStarVal('r-doms');
+  const hrv=parseInt(document.getElementById('r-hrv').value)||null;
+  const pulse=parseInt(document.getElementById('r-pulse').value)||null;
+  const r={sleep,energy,moti,doms,hrv,pulse};
+  const d=getUserData(currentUser.id);
+  d.readiness=d.readiness||{};
+  d.readiness[new Date().toDateString()]=r;
+  saveUserData(currentUser.id,d);
+  updateScore(r);
+  alert('Tagesform gespeichert ✅');
+}
+
+function updateScore(r){
+  const base=(r.sleep+r.energy+r.moti)/3*20;
+  const penalty=(r.doms-1)*4;
+  const score=Math.round(Math.min(100,Math.max(0,base-penalty)));
+  document.getElementById('readiness-score').textContent=score;
+  if(r.hrv) document.getElementById('stat-hrv').textContent=r.hrv;
+  if(r.pulse) document.getElementById('stat-pulse').textContent=r.pulse;
+  document.getElementById('stat-sleep').textContent=r.sleep+'★';
+  const lbl=document.getElementById('readiness-label');
+  if(score>=75){lbl.textContent='● Bereit für intensives Training';lbl.style.color='#4CAF50';}
+  else if(score>=50){lbl.textContent='◐ Moderates Training empfohlen';lbl.style.color='#ff9500';}
+  else{lbl.textContent='○ Recovery Day empfohlen';lbl.style.color='#f44336';}
+}
+
+// ─── STARS ───
+function setStar(id,n,silent){
+  const stars=document.querySelectorAll('#'+id+' .star');
+  stars.forEach((s,i)=>s.classList.toggle('on',i<n));
+}
+function getStarVal(id){ return document.querySelectorAll('#'+id+' .star.on').length||3; }
+
+// ─── NAV ───
 function go(id,btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
+}
+
+// ─── INIT ───
+const lastUid = localStorage.getItem('wod_current');
+const profiles = getProfiles();
+if(lastUid && profiles.find(p=>p.id===lastUid)){
+  loadUser(lastUid);
+} else {
+  renderProfiles();
 }
 </script>
 </body>
