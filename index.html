@@ -121,6 +121,20 @@
     .nut-val{color:#ddd;text-align:right}
     .meal-box{margin-top:12px;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:8px;padding:12px;font-size:14px;line-height:1.6;color:#ddd}
     .focus-card{background:linear-gradient(135deg,#ff6b0022,#ff950011);border-color:#ff6b00}
+    .msg{max-width:85%;padding:10px 14px;border-radius:14px;margin-bottom:10px;font-size:14px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap}
+    .msg.user{background:#ff6b00;color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+    .msg.assistant{background:#1f1f1f;color:#eee;border:1px solid #2a2a2a;border-bottom-left-radius:4px}
+    .msg.system{background:#2a2a2a;color:#888;font-style:italic;font-size:12px;max-width:100%;text-align:center;border-radius:8px}
+    .msg.tool{background:#0d3a4a;color:#62B0FF;font-size:12px;border:1px solid #1e6691;font-family:monospace}
+    .msg img.attached{max-width:100%;border-radius:8px;margin-bottom:6px;display:block}
+    .typing{display:inline-block;width:6px;height:6px;border-radius:50%;background:#888;margin-right:3px;animation:bl 1.4s infinite}
+    .typing:nth-child(2){animation-delay:.2s}
+    .typing:nth-child(3){animation-delay:.4s}
+    @keyframes bl{0%,80%,100%{opacity:.3}40%{opacity:1}}
+    .sug{background:#222;border:1px solid #333;color:#ccc;padding:10px 12px;border-radius:8px;cursor:pointer;text-align:left;font-size:13px;font-family:inherit}
+    .sug:hover{border-color:#ff6b00;color:#ff6b00}
+    #voice-btn.recording{background:#ff453a;color:#fff;border-color:#ff453a;animation:pulse 1s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
     @media print{
       body{background:#fff!important;color:#000!important}
       header,nav,.btn,#log-form,#toast,#profile-screen{display:none!important}
@@ -182,6 +196,7 @@
   </header>
   <nav>
     <button class="active" onclick="go('start',this)">🏠 Start</button>
+    <button onclick="go('coach',this)">🤖 Coach</button>
     <button onclick="go('wod',this)">💪 WOD</button>
     <button onclick="go('track',this)">📊 Tracking</button>
     <button onclick="go('ex',this)">📚 Übungen</button>
@@ -283,6 +298,9 @@
     <button class="btn btns" style="margin-top:8px" onclick="exportPdf()">📄 Als PDF exportieren</button>
     <div class="card" id="log-form" style="display:none">
       <h2>Training loggen</h2>
+      <button class="btn btns" style="margin-bottom:14px;border-color:#ff6b00;color:#ff6b00" onclick="document.getElementById('log-photo-file').click()">📷 Timer-Foto analysieren (KI)</button>
+      <input type="file" id="log-photo-file" accept="image/*" capture="environment" style="display:none" onchange="analyzeLogPhoto(event)">
+      <div id="log-photo-status" style="display:none;font-size:12px;color:#ff6b00;margin-bottom:10px"></div>
       <div style="margin-bottom:12px">
         <label style="font-size:12px;color:#888;display:block;margin-bottom:6px">Runden / Reps</label>
         <input id="log-rounds" type="number" placeholder="z.B. 8" style="width:100%;padding:10px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;font-size:14px">
@@ -340,6 +358,50 @@
     </div>
   </div>
 
+  <div id="coach" class="page">
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:14px 16px;border-bottom:1px solid #2a2a2a;display:flex;justify-content:space-between;align-items:center">
+        <div><h2 style="margin:0;font-size:16px">🤖 Dein KI-Coach</h2><div style="font-size:11px;color:#888;margin-top:2px" id="coach-status">Powered by Claude Opus 4.7</div></div>
+        <button onclick="clearChat()" style="background:#222;border:1px solid #444;color:#888;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer">🗑 Reset</button>
+      </div>
+      <div id="chat-msgs" style="height:60vh;overflow-y:auto;padding:14px;background:#0d0d0d"></div>
+      <div id="chat-photo-preview" style="display:none;padding:8px 14px;border-top:1px solid #2a2a2a;background:#1a1a1a">
+        <div style="display:flex;align-items:center;gap:10px">
+          <img id="chat-photo-img" style="width:60px;height:60px;border-radius:6px;object-fit:cover">
+          <div style="flex:1;font-size:12px;color:#888">Foto bereit zum Senden</div>
+          <button onclick="clearPhoto()" style="background:none;border:none;color:#f44;font-size:18px;cursor:pointer">✕</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;padding:10px;border-top:1px solid #2a2a2a;background:#1a1a1a">
+        <button onclick="document.getElementById('chat-file').click()" title="Foto hochladen" style="background:#222;border:1px solid #444;color:#ccc;width:40px;height:40px;border-radius:8px;cursor:pointer;font-size:18px;flex-shrink:0">📷</button>
+        <input type="file" id="chat-file" accept="image/*" capture="environment" style="display:none" onchange="onPhotoSelected(event)">
+        <button onclick="toggleVoice()" id="voice-btn" title="Sprache" style="background:#222;border:1px solid #444;color:#ccc;width:40px;height:40px;border-radius:8px;cursor:pointer;font-size:18px;flex-shrink:0">🎙</button>
+        <input id="chat-input" type="text" placeholder="Frag den Coach... (z.B. 'Trag 5×5 Back Squat mit 90 kg ein')" onkeydown="if(event.key==='Enter')chatSend()" style="flex:1;background:#0d0d0d;border:1px solid #333;border-radius:8px;color:#fff;padding:10px 12px;font-size:14px;min-width:0">
+        <button onclick="chatSend()" id="send-btn" style="background:#ff6b00;border:none;color:#fff;padding:0 18px;border-radius:8px;cursor:pointer;font-weight:700;flex-shrink:0">→</button>
+      </div>
+    </div>
+    <div id="chat-no-key" style="display:none">
+      <div class="card" style="background:#ff6b0011;border-color:#ff6b00">
+        <h2>🔑 API-Key fehlt</h2>
+        <div style="font-size:13px;color:#ddd;line-height:1.6;margin-bottom:12px">
+          Der Coach läuft mit Claude (Anthropic). Du brauchst einen API-Key, der lokal in deinem Browser gespeichert wird – nichts geht über einen Server.
+        </div>
+        <button class="btn" onclick="go('set',document.querySelectorAll('nav button')[5])">⚙️ Zu Settings</button>
+      </div>
+    </div>
+    <div class="card" id="chat-suggestions" style="background:#1a1a1a">
+      <div style="font-size:12px;color:#888;margin-bottom:8px">💡 Beispiele:</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+        <button class="sug" onclick="useSuggestion(this)">📊 Wie war meine Trainingswoche?</button>
+        <button class="sug" onclick="useSuggestion(this)">⚡ Trag heute 7/10 Energie und 8/10 Schlaf ein</button>
+        <button class="sug" onclick="useSuggestion(this)">🏋️ Mein Back Squat ist jetzt 92.5 kg</button>
+        <button class="sug" onclick="useSuggestion(this)">📅 Erkläre mir das WOD von heute</button>
+        <button class="sug" onclick="useSuggestion(this)">🔧 Schalte Ringe und Rower frei</button>
+        <button class="sug" onclick="useSuggestion(this)">📷 (Foto vom Timer hochladen → automatisch loggen)</button>
+      </div>
+    </div>
+  </div>
+
   <div id="set" class="page">
     <div class="card"><h2>Profil</h2>
       <div style="display:flex;align-items:center;gap:16px">
@@ -347,6 +409,19 @@
         <div><div style="font-size:18px;font-weight:700" id="set-name">–</div><div style="font-size:13px;color:#888" id="set-level">–</div></div>
       </div>
       <button class="btn btns" onclick="switchUser()" style="margin-top:14px">👥 Profil wechseln</button>
+    </div>
+    <div class="card" style="border-color:#ff6b00">
+      <h2>🤖 KI-Coach (Claude)</h2>
+      <div style="font-size:12px;color:#888;margin-bottom:10px;line-height:1.5">
+        Der Key wird <strong style="color:#ff6b00">nur lokal</strong> in deinem Browser gespeichert. API-Calls gehen direkt von deinem Gerät zu Anthropic – kein Server dazwischen.<br>
+        Key holen: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:#ff6b00">console.anthropic.com</a>
+      </div>
+      <input id="api-key-input" type="password" placeholder="sk-ant-api03-..." style="width:100%;padding:10px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;font-size:13px;font-family:monospace">
+      <button class="btn" style="margin-top:10px" onclick="saveApiKey()">💾 API-Key speichern</button>
+      <div style="font-size:11px;color:#666;margin-top:8px;line-height:1.5">
+        Kosten je nach Nutzung: ~0,01-0,05 € pro Foto-Analyse, ~0,001-0,01 € pro Chat-Antwort. Du zahlst direkt an Anthropic.
+      </div>
+      <button class="btn btns" style="margin-top:8px" onclick="removeApiKey()">🗑 Key löschen</button>
     </div>
     <div class="card"><h2>Level</h2>
       <select id="set-level-edit" onchange="changeLevel(this.value)" style="width:100%;padding:12px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;font-size:15px">
@@ -493,6 +568,8 @@ async function loadUser(p){
   document.getElementById('today-date').textContent=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
   loadSettings();
   renderExList();
+  refreshCoachUI();
+  loadChatHistory();
   await Promise.all([loadWeights(),loadTodayReadiness(),loadHistory()]);
 }
 
@@ -860,6 +937,409 @@ function renderStrengthSets(){
 function exportPdf(){
   go('wod', document.querySelectorAll('nav button')[1]);
   setTimeout(()=>window.print(), 200);
+}
+
+// ─── KI-COACH (Claude Opus 4.7) ───────────────────────────────────────────
+const API_KEY_LS = 'wod_ant_key';
+const CHAT_LS = () => 'wod_chat_'+(currentUser?.id||'anon');
+const CLAUDE_URL = 'https://api.anthropic.com/v1/messages';
+const CLAUDE_MODEL = 'claude-opus-4-7';
+let chatHistory = [];
+let pendingPhoto = null; // {data: base64, type: 'image/jpeg'}
+let isChatBusy = false;
+
+function getApiKey(){ return localStorage.getItem(API_KEY_LS) || ''; }
+function saveApiKey(){
+  const k = document.getElementById('api-key-input').value.trim();
+  if(!k.startsWith('sk-ant-')){ alert('Ungültiger Key. Muss mit "sk-ant-" beginnen.'); return; }
+  localStorage.setItem(API_KEY_LS, k);
+  toast('✅ API-Key gespeichert');
+  refreshCoachUI();
+}
+function removeApiKey(){
+  if(!confirm('API-Key löschen?')) return;
+  localStorage.removeItem(API_KEY_LS);
+  document.getElementById('api-key-input').value='';
+  toast('🗑 Key entfernt');
+  refreshCoachUI();
+}
+function refreshCoachUI(){
+  const has = !!getApiKey();
+  document.getElementById('chat-no-key').style.display = has?'none':'block';
+  document.querySelector('#coach .card').style.display = has?'block':'none';
+  document.getElementById('chat-suggestions').style.display = has?'block':'none';
+  document.getElementById('api-key-input').value = has?getApiKey():'';
+}
+
+async function callClaude(messages, opts={}){
+  const key = getApiKey();
+  if(!key) throw new Error('API-Key fehlt');
+  const body = {
+    model: CLAUDE_MODEL,
+    max_tokens: opts.max_tokens || 2048,
+    messages,
+    ...(opts.system && {system: opts.system}),
+    ...(opts.tools && {tools: opts.tools}),
+    ...(opts.output_config && {output_config: opts.output_config}),
+  };
+  const r = await fetch(CLAUDE_URL, {
+    method:'POST',
+    headers:{
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await r.json();
+  if(!r.ok){ throw new Error(data?.error?.message || ('HTTP '+r.status)); }
+  return data;
+}
+
+// ─── TOOL-DEFINITIONEN (was Claude in der App tun darf) ───
+const TOOLS = [
+  { name:'log_readiness', description:'Speichert die Tagesform für heute (Schlaf, Energie, Motivation, Soreness 1-5). Optional Wearable-Daten.',
+    input_schema:{type:'object',properties:{
+      sleep:{type:'integer',minimum:1,maximum:5}, energy:{type:'integer',minimum:1,maximum:5},
+      motivation:{type:'integer',minimum:1,maximum:5}, soreness:{type:'integer',minimum:1,maximum:5},
+      hrv:{type:'integer',description:'Herzratenvariabilität in ms (optional)'},
+      pulse:{type:'integer',description:'Ruhepuls (optional)'}
+    },required:['sleep','energy','motivation','soreness']}},
+  { name:'save_weight', description:'Setzt das aktuelle Arbeitsgewicht für eine Übung in kg.',
+    input_schema:{type:'object',properties:{
+      exercise:{type:'string',enum:['squat','deadlift','clean','kb']},
+      weight_kg:{type:'number',minimum:0,maximum:300}
+    },required:['exercise','weight_kg']}},
+  { name:'log_training', description:'Erfasst ein abgeschlossenes Training mit Dauer, Gefühl, Runden und Notizen.',
+    input_schema:{type:'object',properties:{
+      type:{type:'string',description:'Trainings-Typ z.B. "Standard WOD"'},
+      minutes:{type:'integer',minimum:1,maximum:240},
+      feeling:{type:'string',enum:['leicht','gut','streng','sehr streng']},
+      rounds:{type:'integer'},
+      notes:{type:'string'}
+    },required:['type','minutes','feeling']}},
+  { name:'navigate', description:'Wechselt zu einer App-Seite.',
+    input_schema:{type:'object',properties:{
+      page:{type:'string',enum:['start','wod','track','ex','set','coach']}
+    },required:['page']}},
+  { name:'show_exercise', description:'Öffnet das Detail-Modal für eine Übung mit Bild und Tutorial.',
+    input_schema:{type:'object',properties:{
+      exercise_id:{type:'string',description:'ID aus EX_DB (z.B. back_squat, deadlift, kb_swing)'}
+    },required:['exercise_id']}},
+  { name:'toggle_training_day', description:'Schaltet einen Trainingstag in den Settings an oder aus.',
+    input_schema:{type:'object',properties:{
+      day:{type:'string',enum:['mon','tue','wed','thu','fri','sat','sun']}
+    },required:['day']}},
+  { name:'toggle_equipment', description:'Schaltet ein Equipment in den Settings an oder aus.',
+    input_schema:{type:'object',properties:{
+      equipment:{type:'string',enum:['barbell','kettlebell','pullup_bar','box','rings','rower','bike','rope','dumbbells']}
+    },required:['equipment']}},
+  { name:'change_level', description:'Ändert das Trainings-Level des Athleten.',
+    input_schema:{type:'object',properties:{
+      level:{type:'string',enum:['beginner','intermediate','advanced','elite']}
+    },required:['level']}},
+  { name:'get_state', description:'Liefert den aktuellen Zustand: Profil, gespeicherte Gewichte, heutige Tagesform, letzte 5 Trainings, Settings. Aufrufen wenn du Kontext brauchst.',
+    input_schema:{type:'object',properties:{}}},
+  { name:'list_exercises', description:'Listet die Übungsdatenbank, optional gefiltert nach Kategorie.',
+    input_schema:{type:'object',properties:{
+      category:{type:'string',enum:['all','strength','gymnastics','conditioning']}
+    }}},
+];
+
+// ─── TOOL-AUSFÜHRUNG ───
+async function executeTool(name, input){
+  try {
+    switch(name){
+      case 'log_readiness': {
+        const today = new Date().toISOString().split('T')[0];
+        const score = calcScore({sleep:input.sleep,energy:input.energy,moti:input.motivation,doms:input.soreness});
+        await sb('POST','wod_readiness?on_conflict=profile_id,date',{
+          profile_id:currentUser.id,date:today,sleep:input.sleep,energy:input.energy,moti:input.motivation,
+          doms:input.soreness,hrv:input.hrv||null,pulse:input.pulse||null,score
+        });
+        setStar('r-sleep',input.sleep);setStar('r-energy',input.energy);
+        setStar('r-moti',input.motivation);setStar('r-doms',input.soreness);
+        if(input.hrv) document.getElementById('r-hrv').value=input.hrv;
+        if(input.pulse) document.getElementById('r-pulse').value=input.pulse;
+        updateScore({sleep:input.sleep,energy:input.energy,moti:input.motivation,doms:input.soreness,hrv:input.hrv,pulse:input.pulse,score});
+        return {ok:true, score, message:`Tagesform gespeichert. Readiness Score: ${score}/100`};
+      }
+      case 'save_weight': {
+        await sb('POST','wod_weights?on_conflict=profile_id,exercise',{
+          profile_id:currentUser.id,exercise:input.exercise,weight:input.weight_kg,updated_at:new Date().toISOString()
+        });
+        document.getElementById('w-'+input.exercise).value = input.weight_kg;
+        renderWodBlocks();
+        return {ok:true, message:`${input.exercise} jetzt ${input.weight_kg} kg`};
+      }
+      case 'log_training': {
+        await sb('POST','wod_history',{
+          profile_id:currentUser.id,date:new Date().toISOString().split('T')[0],
+          type:input.type,minutes:input.minutes,feeling:input.feeling,
+          rounds:input.rounds||null,notes:input.notes||null
+        });
+        await loadHistory();
+        return {ok:true, message:`Training "${input.type}" (${input.minutes} min, ${input.feeling}) gespeichert`};
+      }
+      case 'navigate': {
+        const idxMap={start:0,coach:1,wod:2,track:3,ex:4,set:5};
+        const btn=document.querySelectorAll('nav button')[idxMap[input.page]];
+        if(btn) go(input.page,btn);
+        return {ok:true, page:input.page};
+      }
+      case 'show_exercise': {
+        const ex=EX_DB.find(e=>e.id===input.exercise_id);
+        if(!ex) return {ok:false, error:`Übung "${input.exercise_id}" nicht gefunden. Verfügbar: ${EX_DB.map(e=>e.id).join(', ')}`};
+        showExDetail(input.exercise_id);
+        return {ok:true, exercise:ex.name};
+      }
+      case 'toggle_training_day': { toggleDay(input.day); saveSettings(); return {ok:true,active:userSettings.trainingDays.includes(input.day)}; }
+      case 'toggle_equipment': { toggleEq(input.equipment); saveSettings(); return {ok:true,active:userSettings.equipment.includes(input.equipment)}; }
+      case 'change_level': { await changeLevel(input.level); return {ok:true,level:input.level}; }
+      case 'get_state': {
+        const today=new Date().toISOString().split('T')[0];
+        const [r,h]=await Promise.all([
+          sb('GET','wod_readiness?profile_id=eq.'+currentUser.id+'&date=eq.'+today),
+          sb('GET','wod_history?profile_id=eq.'+currentUser.id+'&order=created_at.desc&limit=5')
+        ]);
+        return {
+          profile:{name:currentUser.name,level:currentUser.level},
+          weights:{
+            squat:parseFloat(document.getElementById('w-squat').value),
+            deadlift:parseFloat(document.getElementById('w-deadlift').value),
+            clean:parseFloat(document.getElementById('w-clean').value),
+            kb:parseFloat(document.getElementById('w-kb').value),
+          },
+          today_readiness: r&&r[0] ? r[0] : null,
+          recent_trainings: h||[],
+          settings: userSettings,
+        };
+      }
+      case 'list_exercises': {
+        const cat=input.category||'all';
+        const list = cat==='all' ? EX_DB : EX_DB.filter(e=>e.cat===cat);
+        return list.map(e=>({id:e.id,name:e.name,category:e.cat,pattern:e.pattern,equipment:e.eq,difficulty:e.diff}));
+      }
+    }
+    return {ok:false, error:'Unbekanntes Tool'};
+  } catch(e){
+    return {ok:false, error:e.message};
+  }
+}
+
+// ─── CHAT-LOOP (agentic) ───
+function appendMsg(role, content, opts={}){
+  const div = document.createElement('div');
+  div.className = 'msg '+role;
+  if(opts.html) div.innerHTML = content; else div.textContent = content;
+  if(opts.image){
+    const img = document.createElement('img');
+    img.src = 'data:'+opts.image.type+';base64,'+opts.image.data;
+    img.className = 'attached';
+    div.prepend(img);
+  }
+  document.getElementById('chat-msgs').appendChild(div);
+  document.getElementById('chat-msgs').scrollTop = 1e9;
+  return div;
+}
+
+function systemPrompt(){
+  const lvl=LEVELS[currentUser?.level]||currentUser?.level||'unbekannt';
+  return `Du bist ein erfahrener CrossFit-Coach-Assistent in einer WOD-Trainings-App. Du sprichst deutsch.
+
+Aktueller Athlet: ${currentUser?.name||'unbekannt'} (${lvl}), Datum: ${new Date().toLocaleDateString('de-DE')}.
+
+Du hast Tools, mit denen du die App steuerst: Tagesform/Gewichte/Trainings speichern, zwischen Tabs navigieren, Übungs-Details öffnen, Settings (Tage, Equipment, Level) ändern, und den aktuellen Zustand abrufen. Nutze sie aktiv – die App ist deine Bühne.
+
+Regeln:
+- Wenn der Nutzer Daten erwähnt (Gewichte, Reps, Tagesform, abgeschlossenes Training), nutze die Tools direkt – nicht erst nachfragen außer es ist mehrdeutig.
+- Brauchst du Kontext? Ruf 'get_state' auf bevor du antwortest.
+- Bei Foto: Es zeigt typischerweise einen Trainings-Timer. Extrahiere Zeit/Runden/Reps und logge das Training mit log_training.
+- Gewichts-Updates: Annahme dass Nutzer ein neues 1RM/Working-Weight nennt, verwende save_weight.
+- Antworte knapp, motivierend, auf Deutsch. Bestätige Tool-Erfolge mit einem Satz.
+- Bei Fragen zu CrossFit-Technik/Programmierung: Antworte als Coach mit deinem Wissen.
+- Du darfst proaktiv Settings vorschlagen wenn das Sinn ergibt.`;
+}
+
+async function chatSend(textOverride){
+  if(isChatBusy) return;
+  const input = document.getElementById('chat-input');
+  const text = (textOverride||input.value).trim();
+  if(!text && !pendingPhoto) return;
+  if(!getApiKey()){ refreshCoachUI(); return; }
+
+  // user message
+  const userContent = [];
+  if(pendingPhoto){
+    userContent.push({type:'image',source:{type:'base64',media_type:pendingPhoto.type,data:pendingPhoto.data}});
+  }
+  if(text) userContent.push({type:'text',text});
+
+  appendMsg('user', text||'(Foto)', {image: pendingPhoto});
+  chatHistory.push({role:'user', content: userContent});
+  input.value=''; clearPhoto();
+
+  isChatBusy = true;
+  document.getElementById('send-btn').textContent='…';
+  const typing = appendMsg('assistant', '<span class="typing"></span><span class="typing"></span><span class="typing"></span>', {html:true});
+
+  try {
+    let safety = 0;
+    while(safety++ < 10){
+      const data = await callClaude(chatHistory, {system: systemPrompt(), tools: TOOLS, max_tokens: 2048});
+      chatHistory.push({role:'assistant', content: data.content});
+
+      // execute any tool calls
+      const toolUses = data.content.filter(b=>b.type==='tool_use');
+      // print any text alongside
+      for(const block of data.content){
+        if(block.type==='text' && block.text.trim()){
+          if(typing.parentNode) typing.remove();
+          appendMsg('assistant', block.text);
+        }
+      }
+
+      if(data.stop_reason !== 'tool_use' || toolUses.length===0) break;
+
+      const toolResults = [];
+      for(const tu of toolUses){
+        appendMsg('tool', `▶ ${tu.name}(${JSON.stringify(tu.input)})`);
+        const result = await executeTool(tu.name, tu.input);
+        toolResults.push({type:'tool_result', tool_use_id: tu.id, content: JSON.stringify(result)});
+      }
+      chatHistory.push({role:'user', content: toolResults});
+    }
+  } catch(e){
+    if(typing.parentNode) typing.remove();
+    appendMsg('system', '⚠️ Fehler: '+e.message);
+  } finally {
+    if(typing.parentNode) typing.remove();
+    isChatBusy = false;
+    document.getElementById('send-btn').textContent='→';
+    saveChatHistory();
+  }
+}
+
+function clearChat(){
+  if(!confirm('Chat-Verlauf löschen?')) return;
+  chatHistory = [];
+  document.getElementById('chat-msgs').innerHTML='';
+  localStorage.removeItem(CHAT_LS());
+}
+function saveChatHistory(){ try{ localStorage.setItem(CHAT_LS(), JSON.stringify(chatHistory.slice(-30))); }catch(e){} }
+function loadChatHistory(){
+  try{ const raw=localStorage.getItem(CHAT_LS()); if(!raw) return; chatHistory = JSON.parse(raw);
+    document.getElementById('chat-msgs').innerHTML='';
+    for(const m of chatHistory){
+      if(m.role==='user'){
+        const txt = (m.content||[]).filter(c=>c.type==='text').map(c=>c.text).join(' ');
+        const img = (m.content||[]).find(c=>c.type==='image');
+        appendMsg('user', txt||'(Foto)', img?{image:{type:img.source.media_type,data:img.source.data}}:{});
+      } else if(m.role==='assistant'){
+        for(const b of (m.content||[])) if(b.type==='text' && b.text) appendMsg('assistant', b.text);
+      }
+    }
+  }catch(e){}
+}
+function useSuggestion(btn){ document.getElementById('chat-input').value = btn.textContent.replace(/^[\s\S]*?\s/,'').trim(); chatSend(); }
+
+// ─── FOTO-UPLOAD ───
+async function fileToBase64(file){
+  return new Promise((res,rej)=>{
+    const r = new FileReader();
+    r.onload = ()=>{ const s=r.result; const idx=s.indexOf(',')+1; res(s.slice(idx)); };
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+async function compressImage(file, maxDim=1200){
+  return new Promise((res)=>{
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const sc = Math.min(1, maxDim/Math.max(img.width,img.height));
+      const cv = document.createElement('canvas');
+      cv.width = img.width*sc; cv.height = img.height*sc;
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      cv.toBlob(b=>{ URL.revokeObjectURL(url); res(b); },'image/jpeg',0.85);
+    };
+    img.src = url;
+  });
+}
+async function onPhotoSelected(e){
+  const file = e.target.files[0]; e.target.value='';
+  if(!file) return;
+  const compressed = await compressImage(file);
+  const b64 = await fileToBase64(compressed);
+  pendingPhoto = {data:b64, type:'image/jpeg'};
+  document.getElementById('chat-photo-img').src='data:image/jpeg;base64,'+b64;
+  document.getElementById('chat-photo-preview').style.display='block';
+}
+function clearPhoto(){ pendingPhoto=null; document.getElementById('chat-photo-preview').style.display='none'; }
+
+// ─── DEDIZIERTE FOTO-ANALYSE im Log-Form (Vision + Structured Output) ───
+async function analyzeLogPhoto(e){
+  const file = e.target.files[0]; e.target.value='';
+  if(!file) return;
+  if(!getApiKey()){ alert('Bitte erst API-Key in den Settings eintragen.'); return; }
+  const status = document.getElementById('log-photo-status');
+  status.style.display='block'; status.textContent='🔍 Analysiere Foto…';
+  try {
+    const compressed = await compressImage(file);
+    const b64 = await fileToBase64(compressed);
+    const data = await callClaude([{
+      role:'user',
+      content:[
+        {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},
+        {type:'text',text:'Das ist ein Foto eines CrossFit-Trainings-Timers/Whiteboards. Lies ab: gesamte Trainingszeit (Minuten), Anzahl Runden, ggf. Gesamt-Reps und schätze das Anstrengungsgefühl. Antworte als JSON.'}
+      ]
+    }], {
+      max_tokens: 512,
+      output_config: { format: { type:'json_schema', schema: {
+        type:'object',
+        properties:{
+          minutes:{type:['integer','null']},
+          rounds:{type:['integer','null']},
+          total_reps:{type:['integer','null']},
+          feeling:{type:'string',enum:['leicht','gut','streng','sehr streng']},
+          confidence:{type:'string',enum:['high','medium','low']},
+          notes:{type:'string'}
+        },
+        required:['minutes','rounds','total_reps','feeling','confidence','notes'],
+        additionalProperties:false
+      }}}
+    });
+    const text = data.content.find(b=>b.type==='text')?.text || '{}';
+    const parsed = JSON.parse(text);
+    if(parsed.minutes!=null) document.getElementById('log-minutes').value = parsed.minutes;
+    if(parsed.rounds!=null) document.getElementById('log-rounds').value = parsed.rounds;
+    if(parsed.feeling) selectFeeling(parsed.feeling);
+    if(parsed.notes) document.getElementById('log-notes').value = parsed.notes;
+    status.textContent = `✅ Erkannt (${parsed.confidence}): ${parsed.minutes||'?'} Min · ${parsed.rounds||'?'} Runden`;
+    setTimeout(()=>{ status.style.display='none'; }, 5000);
+  } catch(err){
+    status.textContent = '⚠️ Fehler: '+err.message;
+    status.style.color = '#f44';
+  }
+}
+
+// ─── VOICE INPUT (Web Speech API) ───
+let recognition = null;
+function toggleVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ alert('Spracheingabe wird von deinem Browser nicht unterstützt.'); return; }
+  const btn = document.getElementById('voice-btn');
+  if(recognition){ recognition.stop(); recognition=null; btn.classList.remove('recording'); return; }
+  recognition = new SR();
+  recognition.lang = 'de-DE';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  btn.classList.add('recording');
+  recognition.onresult = (ev)=>{ document.getElementById('chat-input').value = ev.results[0][0].transcript; };
+  recognition.onend = ()=>{ btn.classList.remove('recording'); recognition=null; if(document.getElementById('chat-input').value.trim()) chatSend(); };
+  recognition.onerror = ()=>{ btn.classList.remove('recording'); recognition=null; };
+  recognition.start();
 }
 
 // ─── INIT ───
